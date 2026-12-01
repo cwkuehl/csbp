@@ -729,7 +729,7 @@ public class StockService : ServiceBase, IStockService
       k ??= new SoKurse
       {
         Close = inv.ShareValue,
-        Datum = inv.MinDate ?? daten.Heute,
+        Datum = date,
         Bewertung = "EUR",
         Price = 1,
       };
