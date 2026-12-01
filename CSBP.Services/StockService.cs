@@ -1187,6 +1187,8 @@ public class StockService : ServiceBase, IStockService
   {
     Funktionen.MachNichts(daten);
     //// No Payment for interests.
+    var payment = blist.Sum(a => a.Zahlungsbetrag - (a.Zahlungsbetrag == 0 ? 0 : a.Rabattbetrag));
+    blist = blist.Where(a => a.Datum <= k.Datum).ToList();
     inv.Payment = blist.Sum(a => a.Zahlungsbetrag - (a.Zahlungsbetrag == 0 ? 0 : a.Rabattbetrag));
     inv.Shares = blist.Sum(a => a.Anteile);
     inv.ShareValue = inv.Shares == 0 ? 0 : inv.Payment / inv.Shares;
@@ -1209,6 +1211,7 @@ public class StockService : ServiceBase, IStockService
       : inv.Profit < 0 ? inv.Profit / inv.Value * 100m : inv.Profit / inv.Payment * 100m;
     inv.PriceDate2 = null;
     inv.Value2 = 0;
+    inv.Payment = payment;
   }
 
   /// <summary>HTTPS-Abfrage synchron mit HttpClient ausführen.</summary>
