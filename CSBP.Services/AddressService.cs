@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BlazorSpa.Base;
+using BlazorSpa.Base.Csv;
 using BlazorSpa.Base.Models;
 using BlazorSpa.Base.Services;
 using CSBP.Services.Apis.Models;
@@ -22,6 +23,50 @@ using static CSBP.Services.Resources.Messages;
 /// </summary>
 public class AddressService : ServiceBase, IAddressService
 {
+  /// <summary>
+  /// Returns a CSV file with all data of a form.
+  /// </summary>
+  /// <param name="daten">Service data for database access.</param>
+  /// <param name="page">Affected page, e.g. "AG100".</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <returns>CSV file as string.</returns>
+  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
+  {
+    var r = new ServiceErgebnis<string>();
+    if (!(page == "AD200") || rm == null)
+    {
+      return r;
+    }
+    rm.NoPaging = true;
+    var cs = new CsvWriter();
+    if (page == "AD200")
+    {
+      var sites = AdSitzRep.GetList(daten, null, false);
+      var list = FillAddressList(sites);
+      cs.AddCsvLine(["Uid", "Typ", "Geschlecht", "Geburt", "Anrede", "Name1",
+        "Name2", "Praedikat", "Vorname", "Titel", "PersonStatus", "AngelegtVon", "AngelegtAm",
+        "GeaendertVon", "GeaendertAm", "PersonUid", "SiUid", "SiTyp", "Name", "AdresseUid",
+        "Telefon", "Fax", "Mobil", "Email", "Homepage", "Postfach", "Bemerkung", "SitzStatus",
+        "SiAngelegtVon", "SiAngelegtAm", "SiGeaendertVon", "SiGeaendertAm", "AdUid", "Staat",
+        "Plz", "Ort", "Strasse", "Hausnr", "AdAngelegtVon", "AdAngelegtAm", "AdGeaendertVon",
+        "AdGeaendertAm", "Reihenfolge"]);
+      foreach (var s in sites)
+      {
+        var p = s.Person ?? new AdPerson();
+        var a = s.Address ?? new AdAdresse();
+        cs.AddCsvLine([ToStr(p.Uid), ToStr(p.Typ), ToStr(p.Geschlecht), ToStr(p.Geburt), ToStr(p.Anrede), ToStr(p.Name1),
+          ToStr(p.Name2), ToStr(p.Praedikat), ToStr(p.Vorname), ToStr(p.Titel), ToStr(p.Person_Status), ToStr(p.Angelegt_Von), ToStr(p.Angelegt_Am),
+          ToStr(p.Geaendert_Von), ToStr(p.Geaendert_Am), ToStr(s.Person_Uid), ToStr(s.Uid), ToStr(s.Typ), ToStr(s.Name), ToStr(s.Adresse_Uid),
+          ToStr(s.Telefon), ToStr(s.Fax), ToStr(s.Mobil), ToStr(s.Email), ToStr(s.Homepage), ToStr(s.Postfach), ToStr(s.Bemerkung), ToStr(s.Sitz_Status),
+          ToStr(s.Angelegt_Von), ToStr(s.Angelegt_Am), ToStr(s.Geaendert_Von), ToStr(s.Geaendert_Am), ToStr(a.Uid), ToStr(a.Staat),
+          ToStr(a.Plz), ToStr(a.Ort), ToStr(a.Strasse), ToStr(a.HausNr), ToStr(a.Angelegt_Von), ToStr(a.Angelegt_Am), ToStr(a.Geaendert_Von),
+          ToStr(a.Geaendert_Am), ToStr(s.Reihenfolge)]);
+      }
+    }
+    r.Ergebnis = cs.GetContent();
+    return r;
+  }
+
   /// <summary>
   /// Gets list of birthdays.
   /// </summary>
