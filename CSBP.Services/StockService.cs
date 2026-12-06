@@ -31,6 +31,9 @@ public class StockService : ServiceBase, IStockService
   /// <summary>Dictionary for exchange rates.</summary>
   private static readonly Dictionary<string, SoKurse> Wkurse = new();
 
+  /// <summary>True if prices should be read.</summary>
+  private static bool readPrices = true;
+
   /// <summary>Sets budget service.</summary>
   public IBudgetService BudgetService { private get; set; }
 
@@ -610,7 +613,7 @@ public class StockService : ServiceBase, IStockService
     }
     var l = list.Count;
     state.SetMeldung(M0(WP053));
-    for (var i = 0; i < l && !state.IstAbbruch(); i++)
+    for (var i = 0; i < l && !state.IstAbbruch() && readPrices; i++)
     {
       var inv = list[i];
       var ulist = GetPriceUrlsIntern(from, date, inv.StockProvider, inv.StockShortcut, inv.StockType);
@@ -656,6 +659,7 @@ public class StockService : ServiceBase, IStockService
       catch (AggregateException ae)
       {
         // Ignore status code 400.
+        readPrices = false;
         ae.Handle(ex =>
         {
           return ex.Message == "Response status code does not indicate success: 400.";
@@ -688,7 +692,7 @@ public class StockService : ServiceBase, IStockService
         string response = null;
         if (dictresponse.TryGetValue(StockUrl.GetKey(inv.Wertpapier_Uid, date), out var resp))
           response = resp.Response;
-        if (response == "Error")
+        if (response == "Error" || string.IsNullOrEmpty(response))
         {
           klist = null;
         }
