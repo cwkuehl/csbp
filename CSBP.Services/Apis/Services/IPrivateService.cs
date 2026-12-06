@@ -128,9 +128,10 @@ public interface IPrivateService
   /// Gets a list of authors.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="name">Affected name.</param>
   /// <returns>List of authors.</returns>
-  ServiceErgebnis<List<FzBuchautor>> GetAuthorList(ServiceDaten daten, string name = null);
+  ServiceErgebnis<List<FzBuchautor>> GetAuthorList(ServiceDaten daten, TableReadModel rm, string name = null);
 
   /// <summary>
   /// Gets a author.

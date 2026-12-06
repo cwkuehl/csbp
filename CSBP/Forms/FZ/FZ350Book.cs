@@ -171,7 +171,7 @@ public partial class FZ350Book : CsbpBin
     if (step <= 0)
     {
       SetUserData(new[] { sprache1, sprache2, sprache3, sprache4 }, new[] { "1", "2", "3", "0" });
-      var al = Get(FactoryService.PrivateService.GetAuthorList(daten));
+      var al = Get(FactoryService.PrivateService.GetAuthorList(daten, null));
       var rs = AddColumns(autor, emptyentry: true);
       foreach (var p in al)
         rs.AppendValues(p.CompleteName, p.Uid);
@@ -246,7 +246,7 @@ public partial class FZ350Book : CsbpBin
   {
     if (Start(typeof(FZ310Author), FZ310_title, DialogTypeEnum.New, modal: true, csbpparent: this) is FzBuchautor a)
     {
-      var al = Get(FactoryService.PrivateService.GetAuthorList(ServiceDaten));
+      var al = Get(FactoryService.PrivateService.GetAuthorList(ServiceDaten, null));
       var rs = AddColumns(autor, emptyentry: true);
       foreach (var p in al)
         rs.AppendValues(p.CompleteName, p.Uid);

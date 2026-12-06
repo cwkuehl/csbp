@@ -95,7 +95,7 @@ public partial class FZ340Books : CsbpBin
     if (step <= 0)
     {
       SetText(titel, "%%");
-      var al = Get(FactoryService.PrivateService.GetAuthorList(daten));
+      var al = Get(FactoryService.PrivateService.GetAuthorList(daten, null));
       var rs = AddColumns(autor, emptyentry: true);
       foreach (var p in al)
         rs.AppendValues(p.CompleteName, p.Uid);

@@ -81,7 +81,7 @@ public partial class FZ300Authors : CsbpBin
     }
     if (step <= 1)
     {
-      var l = Get(FactoryService.PrivateService.GetAuthorList(ServiceDaten, name.Text))
+      var l = Get(FactoryService.PrivateService.GetAuthorList(ServiceDaten, null, name.Text))
         ?? new List<FzBuchautor>();
       var values = new List<string[]>();
       foreach (var e in l)

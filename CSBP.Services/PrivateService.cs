@@ -466,11 +466,12 @@ public class PrivateService : ServiceBase, IPrivateService
   /// Gets a list of authors.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="name">Affected name.</param>
   /// <returns>List of authors.</returns>
-  public ServiceErgebnis<List<FzBuchautor>> GetAuthorList(ServiceDaten daten, string name)
+  public ServiceErgebnis<List<FzBuchautor>> GetAuthorList(ServiceDaten daten, TableReadModel rm, string name)
   {
-    var l = FzBuchautorRep.GetList(daten, name);
+    var l = FzBuchautorRep.GetList(daten, rm, name);
     return new ServiceErgebnis<List<FzBuchautor>>(l);
   }
 
