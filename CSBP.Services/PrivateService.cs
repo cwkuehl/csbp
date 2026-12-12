@@ -516,7 +516,7 @@ public class PrivateService : ServiceBase, IPrivateService
   /// <returns>Possibly errors.</returns>
   public ServiceErgebnis DeleteAuthor(ServiceDaten daten, FzBuchautor e)
   {
-    var l = FzBuchRep.GetList(daten, e.Uid);
+    var l = FzBuchRep.GetList(daten, null, e.Uid);
     if (l.Any())
       throw new MessageException(FZ039);
     FzBuchautorRep.Delete(daten, e);
@@ -587,17 +587,18 @@ public class PrivateService : ServiceBase, IPrivateService
   /// Gets a list of books.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="auuid">Affected author ID.</param>
   /// <param name="seuid">Affected series ID.</param>
   /// <param name="bouid">Affected book ID.</param>
-  /// <param name="name">Affected name.</param>
+  /// <param name="search">Affected search string.</param>
   /// <returns>List of books.</returns>
-  public ServiceErgebnis<List<FzBuch>> GetBookList(ServiceDaten daten, string auuid,
-      string seuid, string bouid, string name)
+  public ServiceErgebnis<List<FzBuch>> GetBookList(ServiceDaten daten, TableReadModel rm, string auuid,
+      string seuid, string bouid, string search)
   {
     var max = string.IsNullOrWhiteSpace(auuid) && string.IsNullOrWhiteSpace(seuid)
-      && string.IsNullOrEmpty(bouid) && !CsbpBase.IsLike(name) ? 100 : 0;
-    var l = FzBuchRep.GetList(daten, auuid, seuid, bouid, name, max: max);
+      && string.IsNullOrEmpty(bouid) && !CsbpBase.IsLike(search) ? 100 : 0;
+    var l = FzBuchRep.GetList(daten, rm, auuid, seuid, bouid, search, max: max);
     return new ServiceErgebnis<List<FzBuch>>(l);
   }
 
@@ -609,7 +610,7 @@ public class PrivateService : ServiceBase, IPrivateService
   /// <returns>Book or null.</returns>
   public ServiceErgebnis<FzBuch> GetBook(ServiceDaten daten, string uid)
   {
-    var e = FzBuchRep.GetList(daten, null, bouid: uid).FirstOrDefault();
+    var e = FzBuchRep.GetList(daten, null, null, bouid: uid).FirstOrDefault();
     return new ServiceErgebnis<FzBuch>(e);
   }
 

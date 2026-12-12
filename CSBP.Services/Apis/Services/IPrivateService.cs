@@ -199,13 +199,14 @@ public interface IPrivateService
   /// Gets a list of books.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="auuid">Affected author ID.</param>
   /// <param name="seuid">Affected series ID.</param>
   /// <param name="bouid">Affected book ID.</param>
-  /// <param name="name">Affected name.</param>
+  /// <param name="search">Affected search string.</param>
   /// <returns>List of books.</returns>
-  ServiceErgebnis<List<FzBuch>> GetBookList(ServiceDaten daten, string auuid,
-      string seuid, string bouid, string name);
+  ServiceErgebnis<List<FzBuch>> GetBookList(ServiceDaten daten, TableReadModel rm, string auuid,
+      string seuid, string bouid, string search);
 
   /// <summary>
   /// Gets a book.

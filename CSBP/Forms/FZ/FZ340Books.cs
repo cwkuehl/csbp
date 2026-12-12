@@ -108,7 +108,7 @@ public partial class FZ340Books : CsbpBin
     }
     if (step <= 1)
     {
-      var l = Get(FactoryService.PrivateService.GetBookList(daten, GetText(autor), GetText(serie),
+      var l = Get(FactoryService.PrivateService.GetBookList(daten, null, GetText(autor), GetText(serie),
         null, titel.Text)) ?? new List<FzBuch>();
       var values = new List<string[]>();
       foreach (var e in l)

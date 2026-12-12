@@ -7,6 +7,8 @@ namespace CSBP.Services.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BlazorSpa.Base;
+using BlazorSpa.Base.Models;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
 using Microsoft.EntityFrameworkCore;
@@ -22,32 +24,34 @@ public partial class FzBuchRep
   /// Gets a list of books.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="auuid">Affected author ID.</param>
   /// <param name="seuid">Affected series ID.</param>
   /// <param name="bouid">Affected book ID.</param>
-  /// <param name="name">Affected name.</param>
+  /// <param name="search">Affected search string.</param>
   /// <param name="no">Affected serial number.</param>
   /// <param name="max">Maximal amount of records.</param>
   /// <param name="descseries">Sorting descending by serial number.</param>
   /// <returns>List of books.</returns>
-  public List<FzBuch> GetList(ServiceDaten daten, string auuid, string seuid = null, string bouid = null,
-    string name = null, int no = 0, int max = 0, bool descseries = false)
+  public List<FzBuch> GetList(ServiceDaten daten, TableReadModel rm, string auuid, string seuid = null, string bouid = null,
+    string search = null, int no = 0, int max = 0, bool descseries = false)
   {
     var db = GetDb(daten);
-    var wl = db.FZ_Buch.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr);
+    search = search.TrimNull() ?? rm?.Search;
+    var l = db.FZ_Buch.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr);
     if (!string.IsNullOrEmpty(bouid))
-      wl = wl.Where(a => a.Uid == bouid);
+      l = l.Where(a => a.Uid == bouid);
     if (!string.IsNullOrEmpty(auuid))
-      wl = wl.Where(a => a.Autor_Uid == auuid);
+      l = l.Where(a => a.Autor_Uid == auuid);
     if (!string.IsNullOrEmpty(seuid))
-      wl = wl.Where(a => a.Serie_Uid == seuid);
-    if (CsbpBase.IsLike(name))
-      wl = wl.Where(a => EF.Functions.Like(a.Titel, name) || EF.Functions.Like(a.Untertitel, name));
+      l = l.Where(a => a.Serie_Uid == seuid);
+    if (CsbpBase.IsLike(search))
+      l = l.Where(a => EF.Functions.Like(a.Titel, search) || EF.Functions.Like(a.Untertitel, search));
     if (no > 0)
-      wl = wl.Where(a => a.Seriennummer == no);
-    var l = wl.Join(db.FZ_Buchautor.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr),
+      l = l.Where(a => a.Seriennummer == no);
+    var l0 = l.Join(db.FZ_Buchautor.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr),
       a => a.Autor_Uid, b => b.Uid, (a, b) => new { book = a, author = b });
-    var l1 = l.Join(db.FZ_Buchserie.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr),
+    var l1 = l0.Join(db.FZ_Buchserie.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr),
       a => a.book.Serie_Uid, b => b.Uid, (a, b) => new { a.book, a.author, series = b });
     var l2 = l1.Join(db.FZ_Buchstatus.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr),
       a => a.book.Uid, b => b.Buch_Uid, (a, b) => new { a.book, a.author, a.series, state = b });
@@ -64,6 +68,25 @@ public partial class FzBuchRep
         a.book.StateHeard = a.state.Hoerdatum;
         return a.book;
       });
+    l = l4.AsQueryable();
+    if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
+    {
+      if (rm.NoPaging)
+      {
+        var lx1 = SortList(l, rm.SortColumn);
+        return lx1.ToList();
+      }
+      else
+      {
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
+        rm.Essence = Resources.M.M1040(l.Count());
+        var lx1 = SortList(l, rm.SortColumn);
+        var page = Math.Max(1, rm.SelectedPage ?? 1) - 1;
+        var rowsPerPage = Math.Max(1, rm.RowsPerPage ?? 1);
+        var lx2 = lx1.Skip(page * rowsPerPage).Take(rowsPerPage).ToList();
+        return lx2.ToList();
+      }
+    }
     return l4.ToList();
   }
 
