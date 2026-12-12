@@ -99,7 +99,7 @@ public partial class FZ340Books : CsbpBin
       var rs = AddColumns(autor, emptyentry: true);
       foreach (var p in al)
         rs.AppendValues(p.CompleteName, p.Uid);
-      var sl = Get(FactoryService.PrivateService.GetSeriesList(daten));
+      var sl = Get(FactoryService.PrivateService.GetSeriesList(daten, null));
       rs = AddColumns(serie, emptyentry: true);
       foreach (var p in sl)
         rs.AppendValues(p.Name, p.Uid);

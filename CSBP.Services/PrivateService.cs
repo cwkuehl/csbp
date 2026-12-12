@@ -527,11 +527,12 @@ public class PrivateService : ServiceBase, IPrivateService
   /// Gets a list of series.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
-  /// <param name="name">Affected name.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="search">Affected search string.</param>
   /// <returns>List of series.</returns>
-  public ServiceErgebnis<List<FzBuchserie>> GetSeriesList(ServiceDaten daten, string name)
+  public ServiceErgebnis<List<FzBuchserie>> GetSeriesList(ServiceDaten daten, TableReadModel rm, string search = null)
   {
-    var l = FzBuchserieRep.GetList(daten, name);
+    var l = FzBuchserieRep.GetList(daten, rm, search);
     return new ServiceErgebnis<List<FzBuchserie>>(l);
   }
 
@@ -812,7 +813,7 @@ public class PrivateService : ServiceBase, IPrivateService
       var jetzt = date.AddDays(1);
       if (wk)
       {
-        var sliste = FzBuchserieRep.GetList(daten, "%Perry Rhodan");
+        var sliste = FzBuchserieRep.GetList(daten, null, "%Perry Rhodan");
         if (sliste.Any())
           prSerie = sliste[0].Uid;
       }

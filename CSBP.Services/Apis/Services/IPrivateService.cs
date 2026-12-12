@@ -164,9 +164,10 @@ public interface IPrivateService
   /// Gets a list of series.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
-  /// <param name="name">Affected name.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="search">Affected search string.</param>
   /// <returns>List of series.</returns>
-  ServiceErgebnis<List<FzBuchserie>> GetSeriesList(ServiceDaten daten, string name = null);
+  ServiceErgebnis<List<FzBuchserie>> GetSeriesList(ServiceDaten daten, TableReadModel rm, string search = null);
 
   /// <summary>
   /// Gets a series.

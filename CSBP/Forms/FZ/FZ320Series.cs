@@ -81,7 +81,7 @@ public partial class FZ320Series : CsbpBin
     }
     if (step <= 1)
     {
-      var l = Get(FactoryService.PrivateService.GetSeriesList(ServiceDaten, name.Text))
+      var l = Get(FactoryService.PrivateService.GetSeriesList(ServiceDaten, null, name.Text))
         ?? new List<FzBuchserie>();
       var values = new List<string[]>();
       foreach (var e in l)

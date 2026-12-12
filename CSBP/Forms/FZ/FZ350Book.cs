@@ -176,7 +176,7 @@ public partial class FZ350Book : CsbpBin
       foreach (var p in al)
         rs.AppendValues(p.CompleteName, p.Uid);
       SetText(autor, "");
-      var sl = Get(FactoryService.PrivateService.GetSeriesList(daten));
+      var sl = Get(FactoryService.PrivateService.GetSeriesList(daten, null));
       rs = AddColumns(serie);
       foreach (var p in sl)
         rs.AppendValues(p.Name, p.Uid);
@@ -268,7 +268,7 @@ public partial class FZ350Book : CsbpBin
   {
     if (Start(typeof(FZ330Series), FZ330_title, DialogTypeEnum.New, modal: true, csbpparent: this) is FzBuchserie a)
     {
-      var al = Get(FactoryService.PrivateService.GetSeriesList(ServiceDaten));
+      var al = Get(FactoryService.PrivateService.GetSeriesList(ServiceDaten, null));
       var rs = AddColumns(serie, emptyentry: true);
       foreach (var p in al)
         rs.AppendValues(p.Name, p.Uid);
