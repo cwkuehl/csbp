@@ -9,7 +9,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/CSBP/bin/Debug/net10.0/linux-arm64/CSBP.dll",
+      "program": "${workspaceFolder}/CSBP/bin/Debug/net11.0/linux-arm64/CSBP.dll",
       "args": [
         "DB_DRIVER_CONNECTxxx=Data Source=/home/wolfgang/Dokumente/Rainbows/hsqldb/csbp-rainbow.db"
       ],
