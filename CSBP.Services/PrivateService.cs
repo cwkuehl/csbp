@@ -596,7 +596,7 @@ public class PrivateService : ServiceBase, IPrivateService
   public ServiceErgebnis<List<FzBuch>> GetBookList(ServiceDaten daten, TableReadModel rm, string auuid,
       string seuid, string bouid, string search)
   {
-    var max = string.IsNullOrWhiteSpace(auuid) && string.IsNullOrWhiteSpace(seuid)
+    var max = rm == null && string.IsNullOrWhiteSpace(auuid) && string.IsNullOrWhiteSpace(seuid)
       && string.IsNullOrEmpty(bouid) && !CsbpBase.IsLike(search) ? 100 : 0;
     var l = FzBuchRep.GetList(daten, rm, auuid, seuid, bouid, search, max: max);
     return new ServiceErgebnis<List<FzBuch>>(l);
