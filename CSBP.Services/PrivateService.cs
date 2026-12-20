@@ -68,6 +68,18 @@ public class PrivateService : ServiceBase, IPrivateService
         cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Bezeichnung, Funktionen.ToString(o.Datum), Funktionen.ToString(o.Nr), Funktionen.ToString(o.Zaehler_km, 0), Funktionen.ToString(o.Periode_km, 0), Funktionen.ToString(o.Periode_Schnitt, 2), o.Beschreibung, Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
       }
     }
+    else if (page == "FZ300")
+    {
+      // TODO FZ300
+    }
+    else if (page == "FZ320")
+    {
+      // TODO FZ320
+    }
+    else if (page == "FZ340")
+    {
+      // TODO FZ340
+    }
     else if (page == "FZ700")
     {
       var l = FzNotizRep.GetList(daten, rm);

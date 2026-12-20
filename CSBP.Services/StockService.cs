@@ -101,6 +101,14 @@ public class StockService : ServiceBase, IStockService
           o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
       }
     }
+    else if (page == "WP400")
+    {
+      // TODO WP400
+    }
+    else if (page == "WP500")
+    {
+      // TODO WP500
+    }
     r.Ergebnis = cs.GetContent();
     return r;
   }

@@ -33,13 +33,17 @@ public class AddressService : ServiceBase, IAddressService
   public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
   {
     var r = new ServiceErgebnis<string>();
-    if (!(page == "AD200") || rm == null)
+    if (!(page == "AD100" || page == "AD200") || rm == null)
     {
       return r;
     }
     rm.NoPaging = true;
     var cs = new CsvWriter();
-    if (page == "AD200")
+    if (page == "AD100")
+    {
+      // TODO AD100
+    }
+    else if (page == "AD200")
     {
       var sites = AdSitzRep.GetList(daten, null, false);
       var list = FillAddressList(sites);
