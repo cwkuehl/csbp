@@ -5,6 +5,7 @@
 namespace CSBP.Services.Apis.Services;
 
 using System.Collections.Generic;
+using BlazorSpa.Base.Models;
 using BlazorSpa.Base.Services;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
@@ -14,6 +15,15 @@ using CSBP.Services.Base;
 /// </summary>
 public interface IPedigreeService
 {
+  /// <summary>
+  /// Returns a CSV file with all data of a form.
+  /// </summary>
+  /// <param name="daten">Service data for database access.</param>
+  /// <param name="page">Affected page, e.g. "AG100".</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <returns>CSV file as string.</returns>
+  ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm);
+
   /// <summary>
   /// Gets a list of ancestors.
   /// </summary>
@@ -188,8 +198,9 @@ public interface IPedigreeService
   /// Gets a list of sources.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <returns>List of sources.</returns>
-  ServiceErgebnis<List<SbQuelle>> GetSourceList(ServiceDaten daten);
+  ServiceErgebnis<List<SbQuelle>> GetSourceList(ServiceDaten daten, TableReadModel rm = null);
 
   /// <summary>
   /// Gets a source.

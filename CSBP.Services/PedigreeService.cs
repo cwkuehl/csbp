@@ -11,6 +11,8 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using BlazorSpa.Base;
+using BlazorSpa.Base.Csv;
+using BlazorSpa.Base.Models;
 using BlazorSpa.Base.Services;
 using CSBP.Services.Apis.Enums;
 using CSBP.Services.Apis.Models;
@@ -106,6 +108,39 @@ public class PedigreeService : ServiceBase, IPedigreeService
 
   /// <summary>Regex for 1 TEXT.</summary>
   private static readonly Regex Text1 = new("^1 TEXT (.*)$", RegexOptions.Compiled);
+
+  /// <summary>
+  /// Returns a CSV file with all data of a form.
+  /// </summary>
+  /// <param name="daten">Service data for database access.</param>
+  /// <param name="page">Affected page, e.g. "AG100".</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <returns>CSV file as string.</returns>
+  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
+  {
+    var r = new ServiceErgebnis<string>();
+    if (!(page == "SB400") || rm == null)
+      return r;
+    rm.NoPaging = true;
+    var cs = new CsvWriter();
+    if (page == "SB400xxx")
+    {
+      // TODO SB400
+      var l = WpWertpapierRep.GetList(daten, rm, daten.MandantNr, null);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Sortierung", "Bezeichnung",
+        "Status", "Provider", "Kürzel", "Typ", "Akt. Kurs", "Param2", "Währung",
+        "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Sorting, o.Bezeichnung,
+          CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle, o.Kuerzel, o.Type,
+          Funktionen.ToString(o.CurrentPrice), o.Pattern, o.Currency,
+          Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+      }
+    }
+    r.Ergebnis = cs.GetContent();
+    return r;
+  }
 
   /// <summary>
   /// Gets a list of ancestors.
@@ -465,10 +500,11 @@ public class PedigreeService : ServiceBase, IPedigreeService
   /// Gets a list of sources.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <returns>List of sources.</returns>
-  public ServiceErgebnis<List<SbQuelle>> GetSourceList(ServiceDaten daten)
+  public ServiceErgebnis<List<SbQuelle>> GetSourceList(ServiceDaten daten, TableReadModel rm = null)
   {
-    var r = new ServiceErgebnis<List<SbQuelle>>(SbQuelleRep.GetList(daten, daten.MandantNr));
+    var r = new ServiceErgebnis<List<SbQuelle>>(SbQuelleRep.GetList(daten, rm));
     return r;
   }
 

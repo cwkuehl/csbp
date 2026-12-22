@@ -6,8 +6,10 @@ namespace CSBP.Services.Repositories;
 
 using System.Collections.Generic;
 using System.Linq;
+using BlazorSpa.Base.Models;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
+using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Repository class for table SB_Quelle.
@@ -20,18 +22,41 @@ public partial class SbQuelleRep
   /// Gets a list of sources.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="uid">Affected source uid.</param>
   /// <param name="status2">Affected Status2.</param>
   /// <returns>List of sources.</returns>
-  public List<SbQuelle> GetList(ServiceDaten daten, string uid = null, int? status2 = null)
+  public List<SbQuelle> GetList(ServiceDaten daten, TableReadModel rm = null, string uid = null, int? status2 = null)
   {
     var mandantnr = daten.MandantNr;
+    var search = rm?.Search;
     var db = GetDb(daten);
     var l = db.SB_Quelle.Where(a => a.Mandant_Nr == mandantnr);
     if (!string.IsNullOrEmpty(uid))
       l = l.Where(a => a.Uid == uid);
     if (status2.HasValue)
       l = l.Where(a => a.Status2 == status2.Value);
+    if (CsbpBase.IsLike(search))
+      l = l.Where(a => EF.Functions.Like(a.Beschreibung, search) || EF.Functions.Like(a.Zitat, search)
+        || EF.Functions.Like(a.Bemerkung, search) || EF.Functions.Like(a.Autor, search));
+    if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
+    {
+      if (rm.NoPaging)
+      {
+        var l1 = SortList(l, rm.SortColumn);
+        return l1.ToList();
+      }
+      else
+      {
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
+        rm.Essence = Resources.M.M1040(l.Count());
+        var l1 = SortList(l, rm.SortColumn);
+        var page = Math.Max(1, rm.SelectedPage ?? 1) - 1;
+        var rowsPerPage = Math.Max(1, rm.RowsPerPage ?? 1);
+        var l2 = l1.Skip(page * rowsPerPage).Take(rowsPerPage).ToList();
+        return l2;
+      }
+    }
     return l.OrderBy(a => a.Autor).ThenBy(a => a.Uid).ToList();
   }
 
