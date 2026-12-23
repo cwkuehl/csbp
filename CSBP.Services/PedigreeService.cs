@@ -123,18 +123,14 @@ public class PedigreeService : ServiceBase, IPedigreeService
       return r;
     rm.NoPaging = true;
     var cs = new CsvWriter();
-    if (page == "SB400xxx")
+    if (page == "SB400")
     {
-      // TODO SB400
-      var l = WpWertpapierRep.GetList(daten, rm, daten.MandantNr, null);
-      cs.AddCsvLine(["Mandant_Nr", "Nr", "Sortierung", "Bezeichnung",
-        "Status", "Provider", "Kürzel", "Typ", "Akt. Kurs", "Param2", "Währung",
+      var l = SbQuelleRep.GetList(daten, rm);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Autor", "Beschreibung", "Zitat", "Bemerkung",
         "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Sorting, o.Bezeichnung,
-          CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle, o.Kuerzel, o.Type,
-          Funktionen.ToString(o.CurrentPrice), o.Pattern, o.Currency,
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Autor, o.Beschreibung, o.Zitat, o.Bemerkung,
           Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
       }
     }
