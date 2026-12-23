@@ -142,13 +142,15 @@ public class PedigreeService : ServiceBase, IPedigreeService
   /// Gets a list of ancestors.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="name">Affected last or birth name.</param>
   /// <param name="firstname">Affected first name.</param>
   /// <param name="uid">ID of ancestor.</param>
   /// <returns>List of ancestors.</returns>
-  public ServiceErgebnis<List<SbPerson>> GetAncestorList(ServiceDaten daten, string name = null, string firstname = null, string uid = null)
+  public ServiceErgebnis<List<SbPerson>> GetAncestorList(ServiceDaten daten, TableReadModel rm = null,
+    string name = null, string firstname = null, string uid = null)
   {
-    var l = SbPersonRep.GetList(daten, name, firstname);
+    var l = SbPersonRep.GetList(daten, rm, name, firstname);
     return new ServiceErgebnis<List<SbPerson>>(l);
   }
 

@@ -110,7 +110,7 @@ public partial class SB200Ancestors : CsbpBin
     }
     if (step <= 1)
     {
-      var l = Get(FactoryService.PedigreeService.GetAncestorList(daten, filtern.Active ? name.Text : null,
+      var l = Get(FactoryService.PedigreeService.GetAncestorList(daten, null, filtern.Active ? name.Text : null,
         filtern.Active ? vorname.Text : null)) ?? new List<SbPerson>();
       var anz = 0;
       var anzg = 0;

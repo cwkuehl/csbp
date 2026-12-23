@@ -7,6 +7,7 @@ namespace CSBP.Services.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BlazorSpa.Base.Models;
 using CSBP.Services.Apis.Enums;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
@@ -24,6 +25,7 @@ public partial class SbPersonRep
   /// Gets a list of ancestors.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="name">Affected last or birth name.</param>
   /// <param name="firstname">Affected first name.</param>
   /// <param name="uid">ID of ancestor.</param>
@@ -34,10 +36,11 @@ public partial class SbPersonRep
   /// <param name="status2">Affected Status2.</param>
   /// <param name="status3">Affected Status3.</param>
   /// <returns>List of ancestors.</returns>
-  public List<SbPerson> GetList(ServiceDaten daten, string name = null, string firstname = null, string uid = null,
+  public List<SbPerson> GetList(ServiceDaten daten, TableReadModel rm = null, string name = null, string firstname = null, string uid = null,
     bool desc = false, string suid = null, string fuid = null, int? status1 = null, int? status2 = null, int? status3 = null)
   {
     var mandantnr = daten.MandantNr;
+    var search = rm?.Search;
     var db = GetDb(daten);
     var wl = string.IsNullOrEmpty(fuid) ? db.SB_Person.Where(a => a.Mandant_Nr == mandantnr)
       : db.SB_Kind.Where(a => a.Mandant_Nr == mandantnr && a.Familie_Uid == fuid)
@@ -46,6 +49,8 @@ public partial class SbPersonRep
       wl = wl.Where(a => EF.Functions.Like(a.Name, name) || EF.Functions.Like(a.Geburtsname, name));
     if (CsbpBase.IsLike(firstname))
       wl = wl.Where(a => EF.Functions.Like(a.Vorname, firstname));
+    if (CsbpBase.IsLike(search))
+      wl = wl.Where(a => EF.Functions.Like(a.Name, search) || EF.Functions.Like(a.Geburtsname, search) || EF.Functions.Like(a.Vorname, search));
     if (!string.IsNullOrEmpty(uid))
       wl = wl.Where(a => a.Uid == uid);
     if (!string.IsNullOrEmpty(suid))
@@ -117,6 +122,26 @@ public partial class SbPersonRep
           a.person.Mother = a.mother;
         return a.person;
       });
+    if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
+    {
+      if (rm.NoPaging)
+      {
+        var l1 = SortList(l.AsQueryable(), rm.SortColumn);
+        return l1.ToList();
+      }
+      else
+      {
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
+        var anz = l.Count();
+        var anzg = l.Count(a => string.IsNullOrEmpty(a.Birthdate));
+        rm.Essence = Resources.M.SB028(anz, anzg);
+        var l1 = SortList(l.AsQueryable(), rm.SortColumn);
+        var page = Math.Max(1, rm.SelectedPage ?? 1) - 1;
+        var rowsPerPage = Math.Max(1, rm.RowsPerPage ?? 1);
+        var l2 = l1.Skip(page * rowsPerPage).Take(rowsPerPage).ToList();
+        return l2;
+      }
+    }
     if (desc)
       return l.OrderByDescending(a => a.Geburtsname).ThenByDescending(a => a.Name).ThenByDescending(a => a.Vorname).ToList();
     return l.OrderBy(a => a.Geburtsname).ThenBy(a => a.Name).ThenBy(a => a.Vorname).ThenBy(a => a.Uid).ToList();

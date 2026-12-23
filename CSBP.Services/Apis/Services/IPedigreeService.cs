@@ -28,11 +28,12 @@ public interface IPedigreeService
   /// Gets a list of ancestors.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="name">Affected last or birth name.</param>
   /// <param name="firstname">Affected first name.</param>
   /// <param name="uid">ID of ancestor.</param>
   /// <returns>List of ancestors.</returns>
-  ServiceErgebnis<List<SbPerson>> GetAncestorList(ServiceDaten daten, string name = null, string firstname = null, string uid = null);
+  ServiceErgebnis<List<SbPerson>> GetAncestorList(ServiceDaten daten, TableReadModel rm = null, string name = null, string firstname = null, string uid = null);
 
   /// <summary>
   /// Gets an ancestor.
