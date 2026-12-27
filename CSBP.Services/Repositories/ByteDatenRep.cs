@@ -69,12 +69,12 @@ public partial class ByteDatenRep
         Update(daten, bds);
         liste.Remove(bds);
       }
+    }
 
-      // restliche ByteDaten löschen
-      foreach (var bd in liste)
-      {
-        Delete(daten, bd);
-      }
+    // restliche ByteDaten löschen
+    foreach (var bd in liste)
+    {
+      Delete(daten, bd);
     }
   }
 
