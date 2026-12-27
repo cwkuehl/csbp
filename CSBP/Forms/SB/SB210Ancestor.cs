@@ -372,7 +372,6 @@ public partial class SB210Ancestor : CsbpBin
     if (DialogType == DialogTypeEnum.New || DialogType == DialogTypeEnum.Copy
         || DialogType == DialogTypeEnum.Edit)
     {
-      var list = ParseMetadata(imagelist, bilddaten.Buffer.Text);
       r = FactoryService.PedigreeService.SaveAncestor(ServiceDaten,
         DialogType == DialogTypeEnum.Edit ? nr.Text : null, name.Text, vorname.Text, geburtsname.Text,
         GetText(geschlecht1), titel.Text, konfession.Text, bemerkung.Buffer.Text, GetText(quelle),
@@ -381,7 +380,7 @@ public partial class SB210Ancestor : CsbpBin
         taufdatum.Text, taufort.Text, taufbem.Buffer.Text, null,
         todesdatum.Text, todesort.Text, todesbem.Buffer.Text, null,
         begraebnisdatum.Text, begraebnisort.Text, begraebnisbem.Buffer.Text, null,
-        gatteNr.Text, vaterNr.Text, mutterNr.Text, list);
+        gatteNr.Text, vaterNr.Text, mutterNr.Text, imagelist, bilddaten.Buffer.Text);
     }
     else if (DialogType == DialogTypeEnum.Delete)
     {
@@ -416,34 +415,6 @@ public partial class SB210Ancestor : CsbpBin
   protected void OnAbbrechenClicked(object sender, EventArgs e)
   {
     CloseDialog();
-  }
-
-  /// <summary>
-  /// Append image file.
-  /// </summary>
-  /// <param name="list">Affected image list.</param>
-  /// <param name="metadata">Affected meta data for all images.</param>
-  private static List<ByteDaten> ParseMetadata(List<ByteDaten> list, string metadata)
-  {
-    if (list == null || list.Count <= 0)
-      return list;
-    var xml = $"<images>{Funktionen.ToString(metadata)}</images>";
-    var doc = new XmlDocument();
-    doc.Load(new StringReader(xml));
-    var root = doc.DocumentElement;
-    var images = root.SelectNodes("/images/image");
-    if (images.Count != list.Count)
-    {
-      throw new Exception("Parse error of meta data.");
-      //// ShowError("Parse error of meta data.");
-      //// return list;
-    }
-    for (var i = 0; i < list.Count; i++)
-    {
-      var image = images[i];
-      list[i].Metadaten = image.OuterXml;
-    }
-    return list;
   }
 
   /// <summary>

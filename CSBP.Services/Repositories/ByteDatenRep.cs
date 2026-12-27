@@ -31,7 +31,9 @@ public partial class ByteDatenRep
       l = l.Where(a => a.Typ == type);
     if (!string.IsNullOrEmpty(uid))
       l = l.Where(a => a.Uid == uid);
-    return l.OrderBy(a => a.Typ).ThenBy(a => a.Uid).ToList();
+    var l1 = l.OrderBy(a => a.Typ).ThenBy(a => a.Uid).ToList();
+    l1.ForEach(a => a.ParseMetadata());
+    return l1;
   }
 
   /// <summary>

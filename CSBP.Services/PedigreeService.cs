@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 using BlazorSpa.Base;
 using BlazorSpa.Base.Csv;
 using BlazorSpa.Base.Models;
@@ -214,13 +215,14 @@ public class PedigreeService : ServiceBase, IPedigreeService
   /// <param name="vaterUidNeu">New father uid.</param>
   /// <param name="mutterUidNeu">New mother uid.</param>
   /// <param name="byteliste">List of pictured and descriptions.</param>
+  /// <param name="xmldaten">Affected image xml data.</param>
   /// <returns>Created or changed ancestor.</returns>
   public ServiceErgebnis<SbPerson> SaveAncestor(ServiceDaten daten, string uid, string name, string vorname,
     string gebname, string geschlecht, string titel, string konfession, string bemerkung, string quid, int status1,
     int status2, int status3, string geburtsdatum, string geburtsort, string geburtsbem, string geburtsQuelle,
     string taufdatum, string taufort, string taufbem, string taufQuelle, string todesdatum, string todesort,
     string todesbem, string todesQuelle, string begraebnisdatum, string begraebnisort, string begraebnisbem,
-    string begraebnisQuelle, string gatteNeu, string vaterUidNeu, string mutterUidNeu, List<ByteDaten> byteliste)
+    string begraebnisQuelle, string gatteNeu, string vaterUidNeu, string mutterUidNeu, List<ByteDaten> byteliste, string xmldaten)
   {
     var r = new ServiceErgebnis<SbPerson>();
     if (string.IsNullOrEmpty(gebname))
@@ -238,6 +240,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
     var name2 = N(name);
     if (string.IsNullOrEmpty(name2))
       name2 = gebname;
+    byteliste = ParseMetadata(byteliste, xmldaten);
     if (!r.Ok)
       return r;
     var e = SbPersonRep.Save(daten, daten.MandantNr, uid, N(name2), N(vorname), N(gebname), N(gesch), N(titel),
@@ -872,6 +875,34 @@ public class PedigreeService : ServiceBase, IPedigreeService
         s.Status1 = min;
     }
     return r;
+  }
+
+  /// <summary>
+  /// Append image file.
+  /// </summary>
+  /// <param name="list">Affected image list.</param>
+  /// <param name="metadata">Affected meta data for all images.</param>
+  private static List<ByteDaten> ParseMetadata(List<ByteDaten> list, string metadata)
+  {
+    if (list == null || list.Count <= 0)
+      return list;
+    var xml = $"<images>{Funktionen.ToString(metadata)}</images>";
+    var doc = new XmlDocument();
+    doc.Load(new StringReader(xml));
+    var root = doc.DocumentElement;
+    var images = root.SelectNodes("/images/image");
+    if (images.Count != list.Count)
+    {
+      throw new Exception("Parse error of meta data.");
+      //// ShowError("Parse error of meta data.");
+      //// return list;
+    }
+    for (var i = 0; i < list.Count; i++)
+    {
+      var image = images[i];
+      list[i].Metadaten = image.OuterXml;
+    }
+    return list;
   }
 
   /// <summary>

@@ -87,13 +87,14 @@ public interface IPedigreeService
   /// <param name="vaterUidNeu">New father id.</param>
   /// <param name="mutterUidNeu">New mother id.</param>
   /// <param name="byteliste">Affected byte data list.</param>
+  /// <param name="xmldaten">Affected image xml data.</param>
   /// <returns>Created or changed ancestor.</returns>
   ServiceErgebnis<SbPerson> SaveAncestor(ServiceDaten daten, string uid, string name, string vorname,
     string gebname, string geschlecht, string titel, string konfession, string bemerkung, string quid, int status1,
     int status2, int status3, string geburtsdatum, string geburtsort, string geburtsbem, string geburtsQuelle,
     string taufdatum, string taufort, string taufbem, string taufQuelle, string todesdatum, string todesort,
     string todesbem, string todesQuelle, string begraebnisdatum, string begraebnisort, string begraebnisbem,
-    string begraebnisQuelle, string gatteNeu, string vaterUidNeu, string mutterUidNeu, List<ByteDaten> byteliste);
+    string begraebnisQuelle, string gatteNeu, string vaterUidNeu, string mutterUidNeu, List<ByteDaten> byteliste, string xmldaten);
 
   /// <summary>
   /// Deletes an ancestor.
