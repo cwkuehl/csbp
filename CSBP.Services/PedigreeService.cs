@@ -256,7 +256,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
       NeueFamilie(daten, null, vaterUidNeu, mutterUidNeu, e.Uid, false);
     if (!string.IsNullOrEmpty(gatteNeu))
     {
-      var fuid = SbFamilieRep.GetList(daten, null, null, null, gatteNeu).FirstOrDefault()?.Uid;
+      var fuid = SbFamilieRep.GetList(daten, personuid: gatteNeu).FirstOrDefault()?.Uid;
       if (gesch == GenderEnum.MAENNLICH.ToString())
         NeueFamilie(daten, fuid, e.Uid, gatteNeu, null, true);
       else
@@ -426,12 +426,12 @@ public class PedigreeService : ServiceBase, IPedigreeService
   {
     var r = new ServiceErgebnis<SbFamilie>();
     if (string.IsNullOrEmpty(cuid))
-      r.Ergebnis = SbFamilieRep.GetList(daten, null, uid, personuid: puid).FirstOrDefault();
+      r.Ergebnis = SbFamilieRep.GetList(daten, uid: uid, personuid: puid).FirstOrDefault();
     else
     {
       var k = GetKindFamilieIntern(daten, cuid);
       if (k != null)
-        r.Ergebnis = SbFamilieRep.GetList(daten, null, k.Familie_Uid).FirstOrDefault();
+        r.Ergebnis = SbFamilieRep.GetList(daten, uid: k.Familie_Uid).FirstOrDefault();
     }
     return r;
   }
@@ -939,7 +939,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
         var clist = SbKindRep.GetList(daten, kuid: p.Uid);
         foreach (var c in clist)
         {
-          flist.AddRange(SbFamilieRep.GetList(daten, null, c.Familie_Uid));
+          flist.AddRange(SbFamilieRep.GetList(daten, uid: c.Familie_Uid));
         }
         foreach (var f in flist)
         {
@@ -1888,7 +1888,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
       if (sbPerson == null || GenderEnum.WEIBLICH.ToString() != sbPerson.Geschlecht)
         throw new MessageException(SB009);
     }
-    var fliste = SbFamilieRep.GetList(daten, null, maUid, frUid, null, fuid);
+    var fliste = SbFamilieRep.GetList(daten, muid: maUid, fuid: frUid, uidne: fuid);
     var sbFamilie = fliste.FirstOrDefault();
     if (sbFamilie != null)
     {
@@ -1952,7 +1952,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
   private static void DeletePersonIntern(ServiceDaten daten, SbPerson p)
   {
     // Delets person from family.
-    var liste = SbFamilieRep.GetList(daten, null, null, null, p.Uid);
+    var liste = SbFamilieRep.GetList(daten, personuid: p.Uid);
     foreach (var f in liste)
     {
       if (f.Mann_Uid == p.Uid)
@@ -2064,7 +2064,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
     var liste = new List<string>();
     if (!string.IsNullOrEmpty(puid))
     {
-      var fliste = SbFamilieRep.GetList(daten, null, null, null, puid);
+      var fliste = SbFamilieRep.GetList(daten, personuid: puid);
       foreach (var f in fliste)
       {
         if (!string.IsNullOrEmpty(f.Mann_Uid) && puid != f.Mann_Uid)
