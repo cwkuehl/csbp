@@ -131,8 +131,8 @@ public partial class SbPersonRep
       }
       else
       {
-        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
         var anz = l.Count();
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(anz / (decimal)(rm.RowsPerPage ?? 0));
         var anzg = l.Count(a => string.IsNullOrEmpty(a.Birthdate));
         rm.Essence = Resources.M.SB028(anz, anzg);
         var l1 = SortList(l.AsQueryable(), rm.SortColumn);

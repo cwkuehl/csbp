@@ -6,6 +6,7 @@ namespace CSBP.Services.Repositories;
 
 using System.Collections.Generic;
 using System.Linq;
+using BlazorSpa.Base.Models;
 using CSBP.Services.Apis.Enums;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
@@ -22,6 +23,7 @@ public partial class SbFamilieRep
   /// Gets a list of families.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <param name="uid">Affected family uid.</param>
   /// <param name="muid">Affected father uid.</param>
   /// <param name="fuid">Affected mother uid.</param>
@@ -30,10 +32,11 @@ public partial class SbFamilieRep
   /// <param name="status2">Affected Status2.</param>
   /// <param name="status3">Affected Status3.</param>
   /// <returns>List of families.</returns>
-  public List<SbFamilie> GetList(ServiceDaten daten, string uid = null, string muid = null, string fuid = null,
+  public List<SbFamilie> GetList(ServiceDaten daten, TableReadModel rm = null, string uid = null, string muid = null, string fuid = null,
     string personuid = null, string uidne = null, int? status2 = null, int? status3 = null)
   {
     var mandantnr = daten.MandantNr;
+    var search = rm?.Search;
     var db = GetDb(daten);
     var l = db.SB_Familie.Where(a => a.Mandant_Nr == mandantnr);
     if (!string.IsNullOrEmpty(uid))
@@ -75,6 +78,25 @@ public partial class SbFamilieRep
           a.family.Mother = a.mother;
         return a.family;
       });
+    if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
+    {
+      if (rm.NoPaging)
+      {
+        var l1 = SortList(l.AsQueryable(), rm.SortColumn);
+        return l1.ToList();
+      }
+      else
+      {
+        var anz = l.Count();
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(anz / (decimal)(rm.RowsPerPage ?? 0));
+        rm.Essence = Resources.M.M1040(anz);
+        var l1 = SortList(l.AsQueryable(), rm.SortColumn);
+        var page = Math.Max(1, rm.SelectedPage ?? 1) - 1;
+        var rowsPerPage = Math.Max(1, rm.RowsPerPage ?? 1);
+        var l2 = l1.Skip(page * rowsPerPage).Take(rowsPerPage).ToList();
+        return l2;
+      }
+    }
     return fl.OrderBy(a => a.Father?.Geburtsname).ThenBy(a => a.Father?.Vorname)
       .ThenBy(a => a.Mother?.Geburtsname).ThenBy(a => a.Mother?.Vorname).ToList();
   }

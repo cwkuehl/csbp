@@ -406,10 +406,11 @@ public class PedigreeService : ServiceBase, IPedigreeService
   /// Gets a list of families.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <returns>List of families.</returns>
-  public ServiceErgebnis<List<SbFamilie>> GetFamilyList(ServiceDaten daten)
+  public ServiceErgebnis<List<SbFamilie>> GetFamilyList(ServiceDaten daten, TableReadModel rm = null)
   {
-    var r = new ServiceErgebnis<List<SbFamilie>>(SbFamilieRep.GetList(daten));
+    var r = new ServiceErgebnis<List<SbFamilie>>(SbFamilieRep.GetList(daten, rm));
     return r;
   }
 
@@ -425,12 +426,12 @@ public class PedigreeService : ServiceBase, IPedigreeService
   {
     var r = new ServiceErgebnis<SbFamilie>();
     if (string.IsNullOrEmpty(cuid))
-      r.Ergebnis = SbFamilieRep.GetList(daten, uid, personuid: puid).FirstOrDefault();
+      r.Ergebnis = SbFamilieRep.GetList(daten, null, uid, personuid: puid).FirstOrDefault();
     else
     {
       var k = GetKindFamilieIntern(daten, cuid);
       if (k != null)
-        r.Ergebnis = SbFamilieRep.GetList(daten, k.Familie_Uid).FirstOrDefault();
+        r.Ergebnis = SbFamilieRep.GetList(daten, null, k.Familie_Uid).FirstOrDefault();
     }
     return r;
   }
@@ -938,7 +939,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
         var clist = SbKindRep.GetList(daten, kuid: p.Uid);
         foreach (var c in clist)
         {
-          flist.AddRange(SbFamilieRep.GetList(daten, c.Familie_Uid));
+          flist.AddRange(SbFamilieRep.GetList(daten, null, c.Familie_Uid));
         }
         foreach (var f in flist)
         {

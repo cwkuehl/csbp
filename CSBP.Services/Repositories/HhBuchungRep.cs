@@ -131,8 +131,8 @@ public partial class HhBuchungRep
       }
       else
       {
-        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
         var anz = l.Count();
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(anz / (decimal)(rm.RowsPerPage ?? 0));
         var summe = anz <= 0m ? 0m : l.Sum(e => e.EBetrag);
         rm.Essence = Resources.M.HH054(anz, summe);
         var lx1 = SortList(l, rm.SortColumn);

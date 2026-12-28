@@ -151,8 +151,9 @@ public interface IPedigreeService
   /// Gets a list of families.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
+  /// <param name="rm">Affected read model for filtering and sorting.</param>
   /// <returns>List of families.</returns>
-  ServiceErgebnis<List<SbFamilie>> GetFamilyList(ServiceDaten daten);
+  ServiceErgebnis<List<SbFamilie>> GetFamilyList(ServiceDaten daten, TableReadModel rm = null);
 
   /// <summary>
   /// Gets a family.

@@ -85,8 +85,8 @@ public partial class WpAnlageRep
       }
       else
       {
-        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(l.Count() / (decimal)(rm.RowsPerPage ?? 0));
         var anz = l.Count();
+        rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(anz / (decimal)(rm.RowsPerPage ?? 0));
         var summe = anz <= 0m ? 0m : l.Sum(e => e.Payment);
         var wert = anz <= 0m ? 0m : l.Sum(e => e.Value);
         var gewinn = anz <= 0m ? 0m : l.Sum(e => e.Profit);
