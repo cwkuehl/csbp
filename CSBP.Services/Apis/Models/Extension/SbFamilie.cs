@@ -28,7 +28,21 @@ public partial class SbFamilie : ModelBase
   [NotMapped]
   public SbPerson Father { get; set; }
 
+  /// <summary>Gets the fathers name.</summary>
+  [NotMapped]
+  public string FatherName
+  {
+    get { return Father?.AncestorName; }
+  }
+
   /// <summary>Gets or sets the mother.</summary>
   [NotMapped]
   public SbPerson Mother { get; set; }
+
+  /// <summary>Gets the mothers name.</summary>
+  [NotMapped]
+  public string MotherName
+  {
+    get { return Mother?.AncestorName; }
+  }
 }

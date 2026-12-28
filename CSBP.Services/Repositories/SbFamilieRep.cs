@@ -38,23 +38,23 @@ public partial class SbFamilieRep
     var mandantnr = daten.MandantNr;
     var search = rm?.Search;
     var db = GetDb(daten);
-    var l = db.SB_Familie.Where(a => a.Mandant_Nr == mandantnr);
+    var l0 = db.SB_Familie.Where(a => a.Mandant_Nr == mandantnr);
     if (!string.IsNullOrEmpty(uid))
-      l = l.Where(a => a.Uid == uid);
+      l0 = l0.Where(a => a.Uid == uid);
     if (!string.IsNullOrEmpty(uidne))
-      l = l.Where(a => a.Uid != uidne);
+      l0 = l0.Where(a => a.Uid != uidne);
     if (!string.IsNullOrEmpty(muid))
-      l = l.Where(a => a.Mann_Uid == muid);
+      l0 = l0.Where(a => a.Mann_Uid == muid);
     if (!string.IsNullOrEmpty(fuid))
-      l = l.Where(a => a.Frau_Uid == fuid);
+      l0 = l0.Where(a => a.Frau_Uid == fuid);
     if (!string.IsNullOrEmpty(personuid))
-      l = l.Where(a => a.Mann_Uid == personuid || a.Frau_Uid == personuid);
+      l0 = l0.Where(a => a.Mann_Uid == personuid || a.Frau_Uid == personuid);
     if (status2.HasValue)
-      l = l.Where(a => a.Status2 == status2.Value);
+      l0 = l0.Where(a => a.Status2 == status2.Value);
     if (status3.HasValue)
-      l = l.Where(a => a.Status3 == status3.Value);
+      l0 = l0.Where(a => a.Status3 == status3.Value);
     var marriage = GedcomEventEnum.MARRIAGE.ToString();
-    var fl = l.GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == marriage),
+    var l = l0.GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == marriage),
       a => new { a.Uid }, b => new { Uid = b.Familie_Uid }, (a, b) => new { family = a, marriage = b })
       .SelectMany(ab => ab.marriage.DefaultIfEmpty(), (a, b) => new { a.family, marriage = b })
       .GroupJoin(db.SB_Person.Where(a => a.Mandant_Nr == mandantnr),
@@ -78,6 +78,18 @@ public partial class SbFamilieRep
           a.family.Mother = a.mother;
         return a.family;
       });
+    var ls = CsbpBase.IsLike(search);
+    if (ls)
+    {
+      // l = l.Where(a => EF.Functions.Like(a.FatherName, search) || EF.Functions.Like(a.MotherName, search));
+      var ll = new List<SbFamilie>();
+      foreach (var a in l)
+      {
+        if (!ls || Like(a.FatherName, search) || Like(a.MotherName, search))
+          ll.Add(a);
+      }
+      l = ll;
+    }
     if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
     {
       if (rm.NoPaging)
@@ -90,14 +102,22 @@ public partial class SbFamilieRep
         var anz = l.Count();
         rm.PageCount = rm.RowsPerPage == 0 ? 1 : (int)Math.Ceiling(anz / (decimal)(rm.RowsPerPage ?? 0));
         rm.Essence = Resources.M.M1040(anz);
-        var l1 = SortList(l.AsQueryable(), rm.SortColumn);
+        var l1 = rm.SortColumn.StartsWith(nameof(SbFamilie.FatherName))
+          ? (rm.SortColumn.EndsWith("-")
+            ? l.AsEnumerable().OrderByDescending(a => a.Father?.Geburtsname).ThenByDescending(a => a.Father?.Vorname).ThenByDescending(a => a.Father?.Uid)
+            : l.AsEnumerable().OrderBy(a => a.Father?.Geburtsname).ThenBy(a => a.Father?.Vorname).ThenBy(a => a.Father?.Uid))
+          : rm.SortColumn.StartsWith(nameof(SbFamilie.MotherName))
+          ? (rm.SortColumn.EndsWith("-")
+            ? l.AsEnumerable().OrderByDescending(a => a.Mother?.Geburtsname).ThenByDescending(a => a.Mother?.Vorname).ThenByDescending(a => a.Mother?.Uid)
+            : l.AsEnumerable().OrderBy(a => a.Mother?.Geburtsname).ThenBy(a => a.Mother?.Vorname).ThenBy(a => a.Mother?.Uid))
+          : SortList(l.AsQueryable(), rm.SortColumn).AsEnumerable();
         var page = Math.Max(1, rm.SelectedPage ?? 1) - 1;
         var rowsPerPage = Math.Max(1, rm.RowsPerPage ?? 1);
         var l2 = l1.Skip(page * rowsPerPage).Take(rowsPerPage).ToList();
         return l2;
       }
     }
-    return fl.OrderBy(a => a.Father?.Geburtsname).ThenBy(a => a.Father?.Vorname)
+    return l.OrderBy(a => a.Father?.Geburtsname).ThenBy(a => a.Father?.Vorname)
       .ThenBy(a => a.Mother?.Geburtsname).ThenBy(a => a.Mother?.Vorname).ToList();
   }
 
