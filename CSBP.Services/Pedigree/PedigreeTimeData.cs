@@ -139,7 +139,7 @@ public class PedigreeTimeData
     Init();
     if (!string.IsNullOrEmpty(datum))
     {
-      mitText = Regex.Match(datum, "[^\\d.]+").Success;
+      // mitText = Regex.Match(datum, "[^\\d.]+").Success;
       var m = Regex.Match(datum, "^(.*?)([^\\d.]*)$");
       datum = m.Groups[1].Value;
       hinten = m.Groups[2].Value;
