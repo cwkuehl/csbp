@@ -75,7 +75,7 @@ public partial class PedigreeDate
     Init();
     if (datum != null)
     {
-      // Removing all but digit and dota at the end.
+      // Removing all but digit and dot at the end.
       var m = ParseDate1Regex().Match(datum);
       if (m.Success)
       {
@@ -139,7 +139,7 @@ public partial class PedigreeDate
   }
 
   /// <summary>Regex for parsing date 1.</summary>
-  [GeneratedRegex("(.+?)[^\\d\\.]*$")]
+  [GeneratedRegex("(.+?)[^\\d.]*$")]
   private static partial Regex ParseDate1Regex();
 
   /// <summary>Regex for parsing date 2.</summary>

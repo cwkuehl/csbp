@@ -16,10 +16,10 @@ using static CSBP.Services.Resources.M;
 public class PedigreeTimeData
 {
   /// <summary>Regex for month format 1.</summary>
-  private static readonly Regex Month1 = new("((\\d) +)(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)( +(\\d))", RegexOptions.Compiled);
+  private static readonly Regex Month1 = new("((\\d+) +)(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)( +(\\d+))", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
   /// <summary>Regex for month format 2.</summary>
-  private static readonly Regex Month2 = new("(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)( +(\\d))", RegexOptions.Compiled);
+  private static readonly Regex Month2 = new("(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)( +(\\d+))", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
   /// <summary>Array of month names.</summary>
   private static readonly string[] Months = new[] { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" };
@@ -139,16 +139,17 @@ public class PedigreeTimeData
     Init();
     if (!string.IsNullOrEmpty(datum))
     {
-      mitText = Regex.Match(datum, "[^\\d\\.]+").Success;
-      var m = Regex.Match(datum, "^(.*?)([^\\d\\.]*)$");
+      mitText = Regex.Match(datum, "[^\\d.]+").Success;
+      var m = Regex.Match(datum, "^(.*?)([^\\d.]*)$");
       datum = m.Groups[1].Value;
       hinten = m.Groups[2].Value;
       datum = Date2.Parse(datum);
       DateType = "EXAC";
-      m = Regex.Match(datum, "^(.*?)([^\\d\\.]*)$");
+      m = Regex.Match(datum, "^(.*?)([^\\d.]*)$");
       //// datum = m.Groups[1].Value;
       mitte = m.Groups[2].Value;
-      //// vorn = Date1.Parse(datum);
+      if (!string.IsNullOrEmpty(mitte))
+        Date1.Parse(datum);
     }
     var b1 = !Date1.Empty;
     var b2 = !Date2.Empty;
@@ -205,7 +206,7 @@ public class PedigreeTimeData
   /// <returns>Month as integer.</returns>
   private static int GetMonat(string monat)
   {
-    var m = Array.IndexOf(Months, monat);
+    var m = Array.IndexOf(Months, monat.ToUpper());
     if (m >= 0)
       return m + 1;
     return -1;
