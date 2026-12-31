@@ -243,7 +243,7 @@ public interface IPedigreeService
   /// <param name="siblings">With siblings or not.</param>
   /// <param name="descendants">List of descendants or not.</param>
   /// <param name="forebears">List of forebears or not.</param>
-  /// <returns>Ahnenbericht als PDF-Dokument in Bytes.</returns>
+  /// <returns>Ancestor report as html file in bytes.</returns>
   ServiceErgebnis<byte[]> GetAncestorReport(ServiceDaten daten, string uid, int generations, bool siblings, bool descendants, bool forebears);
 
   /// <summary>

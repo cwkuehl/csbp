@@ -563,7 +563,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
   }
 
   /// <summary>
-  /// Gets ancestor report as pdf file in bytes.
+  /// Gets ancestor report as html file in bytes.
   /// </summary>
   /// <param name="daten">Service data for database access.</param>
   /// <param name="uid">Affected Ahnancestor uid.</param>
@@ -571,7 +571,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
   /// <param name="siblings">With siblings or not.</param>
   /// <param name="descendants">List of descendants or not.</param>
   /// <param name="forebears">List of forebears or not.</param>
-  /// <returns>Ancestor report as pdf file in bytes.</returns>
+  /// <returns>Ancestor report as html file in bytes.</returns>
   public ServiceErgebnis<byte[]> GetAncestorReport(ServiceDaten daten, string uid, int generations, bool siblings, bool descendants, bool forebears)
   {
     // Nachfahren-Liste
