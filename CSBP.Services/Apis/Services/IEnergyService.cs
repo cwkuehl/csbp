@@ -21,8 +21,9 @@ public interface IEnergyService
   /// <param name="daten">Service data for database access.</param>
   /// <param name="page">Affected page, e.g. "AG100".</param>
   /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="bool1">1. Boolean parameter.</param>
   /// <returns>CSV file as string.</returns>
-  ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm);
+  ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm, bool bool1 = false);
 
   /// <summary>
   /// Gets a list of queries.

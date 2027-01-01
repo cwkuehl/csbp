@@ -126,13 +126,15 @@ public class PedigreeService : ServiceBase, IPedigreeService
     var cs = new CsvWriter();
     if (page == "SB400")
     {
+      // TODO SB200
+      // TODO SB300
       var l = SbQuelleRep.GetList(daten, rm);
       cs.AddCsvLine(["Mandant_Nr", "Nr", "Autor", "Beschreibung", "Zitat", "Bemerkung",
         "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
         cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Autor, o.Beschreibung, o.Zitat, o.Bemerkung,
-          Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+          Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
       }
     }
     r.Ergebnis = cs.GetContent();

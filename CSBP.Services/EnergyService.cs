@@ -29,27 +29,27 @@ public class EnergyService : ServiceBase, IEnergyService
   /// <param name="daten">Service data for database access.</param>
   /// <param name="page">Affected page, e.g. "AG100".</param>
   /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="bool1">1. Boolean parameter.</param>
   /// <returns>CSV file as string.</returns>
-  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
+  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm, bool bool1 = false)
   {
     var r = new ServiceErgebnis<string>();
     if (!(page == "EN100") || rm == null)
       return r;
     rm.NoPaging = true;
     var cs = new CsvWriter();
-    if (page == "ENN100")
+    if (page == "EN100")
     {
-      // TODO EN100
-      var l = WpWertpapierRep.GetList(daten, rm, daten.MandantNr, null);
-      cs.AddCsvLine(["Mandant_Nr", "Nr", "Sortierung", "Bezeichnung",
-        "Status", "Provider", "Kürzel", "Typ", "Akt. Kurs", "Param2", "Währung",
-        "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      var l = EnAbfrageRep.GetList(daten, rm, bool1);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Sortierung", "Art", "Bezeichnung",
+        "Url", "Datentyp", "Schreibbarkeit", "Einheit", "Param1", "Param2", "Param3", "Param4", "Param5",
+        "Status", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Sorting, o.Bezeichnung,
-          CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle, o.Kuerzel, o.Type,
-          Funktionen.ToString(o.CurrentPrice), o.Pattern, o.Currency,
-          Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Sortierung ?? "", o.Art ?? "", o.Bezeichnung ?? "",
+          o.Host_Url ?? "", o.Datentyp ?? "", o.Schreibbarkeit ?? "", o.Einheit ?? "", o.Param1 ?? "", o.Param2 ?? "",
+          o.Param3 ?? "", o.Param4 ?? "", o.Param5 ?? "", o.Status ?? "", o.Notiz ?? "",
+          Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     r.Ergebnis = cs.GetContent();

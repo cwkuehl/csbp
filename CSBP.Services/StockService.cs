@@ -64,7 +64,7 @@ public class StockService : ServiceBase, IStockService
           cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Sorting, o.Bezeichnung,
             CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle, o.Kuerzel, o.Type,
             Funktionen.ToString(o.CurrentPrice), o.Pattern, o.Currency,
-            Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+            Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
         }
       }
       else
@@ -97,8 +97,8 @@ public class StockService : ServiceBase, IStockService
       {
         cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Bezeichnung, CsbpBase.GetStockState(o.Status, "1"),
           Funktionen.ToString(o.Box), CsbpBase.GetScale(o.Scale), Funktionen.ToString(o.Reversal), CsbpBase.GetMethod(o.Method),
-          Funktionen.ToString(o.Duration), Funktionen.ToString(o.Relative), o.Notiz, Funktionen.ToString(o.Angelegt_Am),
-          o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+          Funktionen.ToString(o.Duration), Funktionen.ToString(o.Relative), o.Notiz, Funktionen.ToString(o.Angelegt_Am, true),
+          o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
       }
     }
     else if (page == "WP400")

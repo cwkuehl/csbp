@@ -53,7 +53,7 @@ public class BudgetService : ServiceBase, IBudgetService
       cs.AddCsvLine(["Mandant_Nr", "Uid", "Sortierung", "Art", "Kz", "Name", "Gueltig_Von", "Gueltig_Bis", "EBetrag", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Uid, o.Sortierung, o.Art, o.Kz, o.Name, Funktionen.ToString(o.Gueltig_Von), Funktionen.ToString(o.Gueltig_Bis), Funktionen.ToString(o.EBetrag, 2), Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Uid, o.Sortierung, o.Art, o.Kz, o.Name, Funktionen.ToString(o.Gueltig_Von), Funktionen.ToString(o.Gueltig_Bis), Funktionen.ToString(o.EBetrag, 2), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
       }
     }
     else if (page == "HH300")
@@ -62,7 +62,7 @@ public class BudgetService : ServiceBase, IBudgetService
       cs.AddCsvLine(["Mandant_Nr", "Uid", "Kz", "SollKontoUid", "SollKonto", "HabenKontoUid", "HabenKonto", "Bezeichnung", "EText", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Uid, o.Kz, o.Soll_Konto_Uid, o.DebitName, o.Haben_Konto_Uid, o.CreditName, o.Bezeichnung, o.EText, Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Uid, o.Kz, o.Soll_Konto_Uid, o.DebitName, o.Haben_Konto_Uid, o.CreditName, o.Bezeichnung, o.EText, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
       }
     }
     else if (page == "HH400")
@@ -71,7 +71,7 @@ public class BudgetService : ServiceBase, IBudgetService
       cs.AddCsvLine(["SollValuta", "Btext", "Ebetrag", "Uid", "Kz", "SollKontoUid", "SollKonto", "HabenKontoUid", "HabenKonto", "BelegNr", "BelegDatum", "HabenValuta", "Betrag", "AngelegtVon", "AngelegtAm", "GeaendertVon", "GeaendertAm"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Soll_Valuta), o.BText, Funktionen.ToString(o.EBetrag, 2), o.Uid, o.Kz, o.Soll_Konto_Uid, o.DebitName, o.Haben_Konto_Uid, o.CreditName, Funktionen.ToString(o.Beleg_Datum), Funktionen.ToString(o.Haben_Valuta), Funktionen.ToString(o.Betrag, 2), Funktionen.ToString(o.Angelegt_Am), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Soll_Valuta), o.BText, Funktionen.ToString(o.EBetrag, 2), o.Uid, o.Kz, o.Soll_Konto_Uid, o.DebitName, o.Haben_Konto_Uid, o.CreditName, Funktionen.ToString(o.Beleg_Datum), Funktionen.ToString(o.Haben_Valuta), Funktionen.ToString(o.Betrag, 2), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
       }
     }
     r.Ergebnis = cs.GetContent();
