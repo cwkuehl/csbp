@@ -39,13 +39,9 @@ public class AddressService : ServiceBase, IAddressService
     }
     rm.NoPaging = true;
     var cs = new CsvWriter();
-    if (page == "AD100")
+    if (page == "AD100" || page == "AD200")
     {
-      // TODO AD100
-    }
-    else if (page == "AD200")
-    {
-      var sites = AdSitzRep.GetList(daten, null, false);
+      var sites = AdSitzRep.GetList(daten, page == "AD100" ? rm : null, false);
       var list = FillAddressList(sites);
       cs.AddCsvLine(["Uid", "Typ", "Geschlecht", "Geburt", "Anrede", "Name1",
         "Name2", "Praedikat", "Vorname", "Titel", "PersonStatus", "AngelegtVon", "AngelegtAm",

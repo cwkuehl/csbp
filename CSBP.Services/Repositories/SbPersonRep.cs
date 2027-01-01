@@ -42,15 +42,16 @@ public partial class SbPersonRep
     var mandantnr = daten.MandantNr;
     var search = rm?.Search;
     var db = GetDb(daten);
-    var wl = string.IsNullOrEmpty(fuid) ? db.SB_Person.Where(a => a.Mandant_Nr == mandantnr)
-      : db.SB_Kind.Where(a => a.Mandant_Nr == mandantnr && a.Familie_Uid == fuid)
-        .Join(db.SB_Person.Where(a => a.Mandant_Nr == mandantnr), a => new { Uid = a.Kind_Uid }, b => new { b.Uid }, (a, b) => b);
+    var wl = string.IsNullOrEmpty(fuid) ? db.SB_Person.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr)
+      : db.SB_Kind.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Familie_Uid == fuid)
+        .Join(db.SB_Person.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr), a => new { Uid = a.Kind_Uid }, b => new { b.Uid }, (a, b) => b);
     if (CsbpBase.IsLike(name))
       wl = wl.Where(a => EF.Functions.Like(a.Name, name) || EF.Functions.Like(a.Geburtsname, name));
     if (CsbpBase.IsLike(firstname))
       wl = wl.Where(a => EF.Functions.Like(a.Vorname, firstname));
     if (CsbpBase.IsLike(search))
-      wl = wl.Where(a => EF.Functions.Like(a.Name, search) || EF.Functions.Like(a.Geburtsname, search) || EF.Functions.Like(a.Vorname, search));
+      wl = wl.Where(a => EF.Functions.Like(a.Name, search) || EF.Functions.Like(a.Geburtsname, search) || EF.Functions.Like(a.Vorname, search)
+        || EF.Functions.Like(a.Geschlecht, search) || EF.Functions.Like(a.Titel, search) || EF.Functions.Like(a.Konfession, search) || EF.Functions.Like(a.Bemerkung, search));
     if (!string.IsNullOrEmpty(uid))
       wl = wl.Where(a => a.Uid == uid);
     if (!string.IsNullOrEmpty(suid))
@@ -65,28 +66,28 @@ public partial class SbPersonRep
     var death = GedcomEventEnum.DEATH.ToString();
     var christ = GedcomEventEnum.CHRIST.ToString();
     var burial = GedcomEventEnum.BURIAL.ToString();
-    var l = wl.GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == birth),
+    var l = wl.GroupJoin(db.SB_Ereignis.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Typ == birth),
       a => new { a.Uid }, b => new { Uid = b.Person_Uid }, (a, b) => new { person = a, birth = b })
       .SelectMany(ab => ab.birth.DefaultIfEmpty(), (a, b) => new { a.person, birth = b })
-      .GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == christ),
+      .GroupJoin(db.SB_Ereignis.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Typ == christ),
       a => new { a.person.Uid }, b => new { Uid = b.Person_Uid }, (a, b) => new { a.person, a.birth, christ = b })
       .SelectMany(ab => ab.christ.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, christ = b })
-      .GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == death),
+      .GroupJoin(db.SB_Ereignis.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Typ == death),
       a => new { a.person.Uid }, b => new { Uid = b.Person_Uid }, (a, b) => new { a.person, a.birth, a.christ, death = b })
       .SelectMany(ab => ab.death.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, death = b })
-      .GroupJoin(db.SB_Ereignis.Where(a => a.Mandant_Nr == mandantnr && a.Typ == burial),
+      .GroupJoin(db.SB_Ereignis.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Typ == burial),
       a => new { a.person.Uid }, b => new { Uid = b.Person_Uid }, (a, b) => new { a.person, a.birth, a.christ, a.death, burial = b })
       .SelectMany(ab => ab.burial.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, a.death, burial = b })
-      .GroupJoin(db.SB_Kind.Where(a => a.Mandant_Nr == mandantnr),
+      .GroupJoin(db.SB_Kind.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => new { a.person.Uid }, b => new { Uid = b.Kind_Uid }, (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, parents = b })
       .SelectMany(ab => ab.parents.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, parents = b })
-      .GroupJoin(db.SB_Familie.Where(a => a.Mandant_Nr == mandantnr),
+      .GroupJoin(db.SB_Familie.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => new { Uid = a.parents.Familie_Uid }, b => new { b.Uid }, (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, family = b })
       .SelectMany(ab => ab.family.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, family = b })
-      .GroupJoin(db.SB_Person.Where(a => a.Mandant_Nr == mandantnr),
+      .GroupJoin(db.SB_Person.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => new { Uid = a.family.Mann_Uid }, b => new { b.Uid }, (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, a.family, father = b })
       .SelectMany(ab => ab.father.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, a.family, father = b })
-      .GroupJoin(db.SB_Person.Where(a => a.Mandant_Nr == mandantnr),
+      .GroupJoin(db.SB_Person.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => new { Uid = a.family.Frau_Uid }, b => new { b.Uid }, (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, a.family, a.father, mother = b })
       .SelectMany(ab => ab.mother.DefaultIfEmpty(), (a, b) => new { a.person, a.birth, a.christ, a.death, a.burial, a.parents, a.family, a.father, mother = b })
       .ToList()
@@ -158,7 +159,7 @@ public partial class SbPersonRep
   public SbPerson GetNext(ServiceDaten daten, SbPerson p0, string name, string firstname)
   {
     var db = GetDb(daten);
-    var l = db.SB_Person.Where(a => a.Mandant_Nr == daten.MandantNr);
+    var l = db.SB_Person.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr);
     if (p0 != null && !string.IsNullOrEmpty(p0.Uid) && !string.IsNullOrEmpty(p0.Geburtsname) && !string.IsNullOrEmpty(p0.Name))
     {
       if (string.IsNullOrEmpty(p0.Vorname))

@@ -120,14 +120,30 @@ public class PedigreeService : ServiceBase, IPedigreeService
   public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
   {
     var r = new ServiceErgebnis<string>();
-    if (!(page == "SB400") || rm == null)
+    if (!(page == "SB200" || page == "SB300" || page == "SB400") || rm == null)
       return r;
     rm.NoPaging = true;
     var cs = new CsvWriter();
-    if (page == "SB400")
+    if (page == "SB200")
     {
-      // TODO SB200
-      // TODO SB300
+      var l = SbPersonRep.GetList(daten, rm);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Geburtsname", "Vorname", "Name", "Geschlecht", "Titel", "Konfession", "Bemerkung", "Geburt_Datum", "Geburt_Ort", "Geburt_Bemerkung", "Taufe_Datum", "Taufe_Ort", "Taufe_Bemerkung", "Tod_Datum", "Tod_Ort", "Tod_Bemerkung", "Begraebnis_Datum", "Begraebnis_Ort", "Begraebnis_Bemerkung", "Quelle_Nr", "Status1", "Status2", "Status3", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Geburtsname ?? "", o.Vorname ?? "", o.Name ?? "", o.Geschlecht ?? "", o.Titel ?? "", o.Konfession ?? "", o.Bemerkung ?? "", o.Birthdate ?? "", o.Birthplace ?? "", o.Birthmemo ?? "", o.Christdate ?? "", o.Christplace ?? "", o.Christmemo ?? "", o.Deathdate ?? "", o.Deathplace ?? "", o.Deathmemo ?? "", o.Burialdate ?? "", o.Burialplace ?? "", o.Burialmemo ?? "", o.Quelle_Uid ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+      }
+    }
+    else if (page == "SB300")
+    {
+      var l = SbFamilieRep.GetList(daten, rm);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Mann_Nr", "Mann_Geburtsname", "Mann_Vorname", "Mann_Name", "Frau_Nr", "Frau_Geburtsname", "Frau_Vorname", "Frau_Name", "Heirat_Datum", "Heirat_Ort", "Heirat_Bemerkung", "Status1", "Status2", "Status3", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Mann_Uid ?? "", o.Father?.Geburtsname ?? "", o.Father?.Vorname ?? "", o.Father?.Name ?? "", o.Frau_Uid ?? "", o.Mother?.Geburtsname ?? "", o.Mother?.Vorname ?? "", o.Mother?.Name ?? "", o.Marriagedate ?? "", o.Marriageplace ?? "", o.Marriagememo ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+      }
+    }
+    else if (page == "SB400")
+    {
       var l = SbQuelleRep.GetList(daten, rm);
       cs.AddCsvLine(["Mandant_Nr", "Nr", "Autor", "Beschreibung", "Zitat", "Bemerkung",
         "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
@@ -590,7 +606,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
     //   2 Vorname <b>Name</b> * tt.mm.jjjj Ort
     var r = new ServiceErgebnis<byte[]>();
     var anzahl = Math.Max(1, generations);
-    var p = SbPersonRep.Get(daten, daten.MandantNr, uid) ?? throw new MessageException(SB017(uid));
+    var p = SbPersonRep.Get(daten, daten.MandantNr, uid, true) ?? throw new MessageException(SB017(uid));
     var dlist = new List<SbPerson>();
     if (descendants)
       GetNachfahrenRekursiv(daten, uid, 0, 1, anzahl, dlist);
@@ -2117,7 +2133,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
     var mitEreignis = (stufe & 1) == 0;
     var mitPartner = (stufe & 2) == 0;
     var zeile = new StringBuilder();
-    var sbPerson = SbPersonRep.Get(daten, daten.MandantNr, uid) ?? throw new MessageException(SB017(uid));
+    var sbPerson = SbPersonRep.Get(daten, daten.MandantNr, uid, true) ?? throw new MessageException(SB017(uid));
     var strGen = mitPartner ? "" + generation : "+";
     var strPraefix = new string(' ', (Math.Abs(generation) - 1) * 1);
     zeile.Append(strPraefix).Append(strGen).Append(' ').Append(
@@ -2185,7 +2201,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
     bool mitEltern, int generation, int max, List<SbPerson> liste)
   {
     var zeile = new StringBuilder();
-    var sbPerson = SbPersonRep.Get(daten, daten.MandantNr, uid) ?? throw new MessageException(SB017(uid));
+    var sbPerson = SbPersonRep.Get(daten, daten.MandantNr, uid, true) ?? throw new MessageException(SB017(uid));
     var strGen = mitEltern ? "" + generation : "+";
     var strPraefix = new string(' ', (Math.Abs(generation) - 1) * 1);
     zeile.Append(strPraefix).Append(strGen).Append(' ').Append(

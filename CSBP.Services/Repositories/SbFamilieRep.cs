@@ -11,6 +11,7 @@ using CSBP.Services.Apis.Enums;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
 using CSBP.Services.Pedigree;
+using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Repository class for table SB_Familie.
@@ -38,7 +39,7 @@ public partial class SbFamilieRep
     var mandantnr = daten.MandantNr;
     var search = rm?.Search;
     var db = GetDb(daten);
-    var l0 = db.SB_Familie.Where(a => a.Mandant_Nr == mandantnr);
+    var l0 = db.SB_Familie.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr);
     if (!string.IsNullOrEmpty(uid))
       l0 = l0.Where(a => a.Uid == uid);
     if (!string.IsNullOrEmpty(uidne))
