@@ -41,7 +41,7 @@ public partial class WpBuchungRep
   {
     var db = GetDb(daten);
     search = search.TrimNull() ?? rm?.Search;
-    var wl = db.WP_Buchung.Where(a => a.Mandant_Nr == mandantnr);
+    var wl = db.WP_Buchung.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr);
     //// if (CsbpBase.IsLike(search))
     ////   wl = wl.Where(a => EF.Functions.Like(a.BText, search) || EF.Functions.Like(a.Notiz, search));
     if (!string.IsNullOrEmpty(uid))
@@ -56,11 +56,11 @@ public partial class WpBuchungRep
       wl = wl.Where(a => a.Datum >= from.Value);
     if (to.HasValue)
       wl = wl.Where(a => a.Datum <= to.Value);
-    var l = wl.Join(db.WP_Wertpapier.Where(a => a.Mandant_Nr == mandantnr),
+    var l = wl.Join(db.WP_Wertpapier.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => a.Wertpapier_Uid, b => b.Uid, (a, b) => new { booking = a, stock = b })
-      .Join(db.WP_Anlage.Where(a => a.Mandant_Nr == mandantnr),
+      .Join(db.WP_Anlage.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => a.booking.Anlage_Uid, b => b.Uid, (a, b) => new { a.booking, a.stock, investment = b })
-      .GroupJoin(db.WP_Stand.Where(a => a.Mandant_Nr == mandantnr),
+      .GroupJoin(db.WP_Stand.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => new { a.booking.Wertpapier_Uid, a.booking.Datum },
       b => new { b.Wertpapier_Uid, b.Datum }, (a, b) => new { a.booking, a.stock, a.investment, price = b })
       .SelectMany(ab => ab.price.DefaultIfEmpty(), (a, b) => new { a.booking, a.stock, a.investment, price = b })

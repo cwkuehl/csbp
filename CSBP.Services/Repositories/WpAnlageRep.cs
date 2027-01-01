@@ -36,14 +36,14 @@ public partial class WpAnlageRep
   {
     var db = GetDb(daten);
     search = (string.IsNullOrEmpty(search) ? null : search) ?? rm?.Search; // Search with space!
-    var wl = db.WP_Anlage.Where(a => a.Mandant_Nr == mandantnr);
+    var wl = db.WP_Anlage.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr);
     if (CsbpBase.IsLike(desc))
       wl = wl.Where(a => EF.Functions.Like(a.Bezeichnung, desc));
     if (!string.IsNullOrEmpty(uid))
       wl = wl.Where(a => a.Uid == uid);
     if (!string.IsNullOrEmpty(stuid))
       wl = wl.Where(a => a.Wertpapier_Uid == stuid);
-    var l = wl.Join(db.WP_Wertpapier.Where(a => a.Mandant_Nr == mandantnr),
+    var l = wl.Join(db.WP_Wertpapier.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
         a => a.Wertpapier_Uid, b => b.Uid, (a, b) => new { investment = a, stock = b })
       .ToList()
       .Select(a =>

@@ -21,7 +21,7 @@ public partial class WpBuchung : ModelBase
   [NotMapped]
   public string InvestmentDescription { get; set; }
 
-  /// <summary>Gets or sets the actuel price.</summary>
+  /// <summary>Gets or sets the actual price.</summary>
   [NotMapped]
   public decimal? Price { get; set; }
 

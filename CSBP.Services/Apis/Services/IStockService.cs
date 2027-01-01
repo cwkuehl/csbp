@@ -22,8 +22,12 @@ public interface IStockService
   /// <param name="daten">Service data for database access.</param>
   /// <param name="page">Affected page, e.g. "AG100".</param>
   /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="string1">Affected first string.</param>
+  /// <param name="bool1">Affected boolean value.</param>
+  /// <param name="dt1">Affected first date time.</param>
+  /// <param name="dt2">Affected second date time.</param>
   /// <returns>CSV file as string.</returns>
-  ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm);
+  ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm, string string1 = null, bool bool1 = false, DateTime? dt1 = null, DateTime? dt2 = null);
 
   /// <summary>
   /// Gets a list of stocks.

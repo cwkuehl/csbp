@@ -43,11 +43,15 @@ public class StockService : ServiceBase, IStockService
   /// <param name="daten">Service data for database access.</param>
   /// <param name="page">Affected page, e.g. "AG100".</param>
   /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="string1">Affected first string.</param>
+  /// <param name="bool1">Affected boolean value.</param>
+  /// <param name="dt1">Affected first date time.</param>
+  /// <param name="dt2">Affected second date time.</param>
   /// <returns>CSV file as string.</returns>
-  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
+  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm, string string1 = null, bool bool1 = false, DateTime? dt1 = null, DateTime? dt2 = null)
   {
     var r = new ServiceErgebnis<string>();
-    if (!(page == "WP200" || page == "WP300" || page == "WP400" || page == "WP500") || rm == null)
+    if (!(page == "WP200" || page == "WP250" || page == "WP300" || page == "WP400" || page == "WP500") || rm == null)
       return r;
     rm.NoPaging = true;
     var cs = new CsvWriter();
@@ -85,6 +89,15 @@ public class StockService : ServiceBase, IStockService
         }
       }
     }
+    else if (page == "WP250")
+    {
+      var l = WpAnlageRep.GetList(daten, rm, daten.MandantNr, null, null, string1, bool1);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Wertpapier_Nr", "Wertpapier_Name", "Bezeichnung", "Status", "Provider", "Kürzel", "Typ", "Währung", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Wertpapier_Uid ?? "", o.StockDescription ?? "", o.Bezeichnung ?? "", CsbpBase.GetStockState(o.State.ToString(), o.StockShortcut), o.StockProvider ?? "", o.StockShortcut ?? "", o.StockType ?? "", o.Currency ?? "", o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
+      }
+    }
     else if (page == "WP300")
     {
       var l = WpKonfigurationRep.GetList(daten, rm, null);
@@ -100,11 +113,21 @@ public class StockService : ServiceBase, IStockService
     }
     else if (page == "WP400")
     {
-      // TODO WP400
+      var l = WpBuchungRep.GetList(daten, rm, daten.MandantNr, null, inuid: string1);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Wertpapier_Nr", "Wertpapier_Name", "Anlage_Nr", "Anlage_Name", "Datum", "Buchungstext", "Betrag", "Rabatt", "Anteile", "Zinsen", "Preis", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Wertpapier_Uid ?? "", o.StockDescription ?? "", o.Anlage_Uid ?? "", o.InvestmentDescription ?? "", Funktionen.ToString(o.Datum), o.BText ?? "", Funktionen.ToString(o.Zahlungsbetrag, 2), Funktionen.ToString(o.Rabattbetrag, 2), Funktionen.ToString(o.Anteile, 5), Funktionen.ToString(o.Zinsen, 2), Funktionen.ToString(o.Price, 5), o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
+      }
     }
     else if (page == "WP500")
     {
-      // TODO WP500
+      var l = WpStandRep.GetList(daten, rm, daten.MandantNr, dt1, dt2, string1);
+      cs.AddCsvLine(["Mandant_Nr", "Wertpapier_Nr", "Wertpapier_Name", "Datum", "Preis", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Wertpapier_Uid ?? "", o.StockDescription ?? "", Funktionen.ToString(o.Datum), Funktionen.ToString(o.Stueckpreis, 5), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
+      }
     }
     r.Ergebnis = cs.GetContent();
     return r;

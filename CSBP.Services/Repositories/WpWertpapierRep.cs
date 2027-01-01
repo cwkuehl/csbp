@@ -39,7 +39,7 @@ public partial class WpWertpapierRep
   {
     var db = GetDb(daten);
     search = search.TrimNull() ?? rm?.Search;
-    var wl = db.WP_Wertpapier.Where(a => a.Mandant_Nr == mandantnr);
+    var wl = db.WP_Wertpapier.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr);
     if (CsbpBase.IsLike(desc))
       wl = wl.Where(a => EF.Functions.Like(a.Bezeichnung, desc));
     if (!string.IsNullOrEmpty(uid))
@@ -48,7 +48,7 @@ public partial class WpWertpapierRep
       wl = wl.Where(a => a.Uid != neuid);
     if (!string.IsNullOrEmpty(reuid))
       wl = wl.Where(a => a.Relation_Uid == reuid);
-    var l = wl.GroupJoin(db.WP_Wertpapier.Where(a => a.Mandant_Nr == mandantnr),
+    var l = wl.GroupJoin(db.WP_Wertpapier.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => a.Relation_Uid, b => b.Uid, (a, b) => new { stock = a, relation = b })
       .SelectMany(ab => ab.relation.DefaultIfEmpty(), (a, b) => new { a.stock, relation = b })
       .ToList()

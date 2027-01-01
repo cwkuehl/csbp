@@ -10,6 +10,7 @@ using System.Linq;
 using BlazorSpa.Base.Models;
 using CSBP.Services.Apis.Models;
 using CSBP.Services.Base;
+using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Repository class for table WP_Stand.
@@ -29,7 +30,7 @@ public partial class WpStandRep
   public WpStand GetLatest(ServiceDaten daten, int mandantnr, string wpuid, DateTime? to = null)
   {
     var db = GetDb(daten);
-    var wl = db.WP_Stand.Where(a => a.Mandant_Nr == mandantnr && a.Wertpapier_Uid == wpuid);
+    var wl = db.WP_Stand.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr && a.Wertpapier_Uid == wpuid);
     if (to.HasValue)
       wl = wl.Where(a => a.Datum <= to);
     return wl.OrderByDescending(a => a.Datum).FirstOrDefault();
@@ -50,14 +51,14 @@ public partial class WpStandRep
     string uid = null, int max = 0)
   {
     var db = GetDb(daten);
-    var wl = db.WP_Stand.Where(a => a.Mandant_Nr == mandantnr);
+    var wl = db.WP_Stand.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr);
     if (from.HasValue)
       wl = wl.Where(a => a.Datum >= from);
     if (to.HasValue)
       wl = wl.Where(a => a.Datum <= to);
     if (!string.IsNullOrEmpty(uid))
       wl = wl.Where(a => a.Wertpapier_Uid == uid);
-    var l = wl.GroupJoin(db.WP_Wertpapier.Where(a => a.Mandant_Nr == mandantnr),
+    var l = wl.GroupJoin(db.WP_Wertpapier.AsNoTracking().Where(a => a.Mandant_Nr == mandantnr),
       a => a.Wertpapier_Uid, b => b.Uid, (a, b) => new { price = a, stock = b })
       .SelectMany(ab => ab.stock.DefaultIfEmpty(), (a, b) => new { a.price, stock = b })
       .OrderBy(a => a.stock.Uid).ThenByDescending(a => a.price.Datum)

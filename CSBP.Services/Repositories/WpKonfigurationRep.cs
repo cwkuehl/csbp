@@ -24,7 +24,7 @@ public partial class WpKonfigurationRep
   public List<WpKonfiguration> GetList(ServiceDaten daten, TableReadModel rm, string state = null)
   {
     var db = GetDb(daten);
-    var l = db.WP_Konfiguration.Where(a => a.Mandant_Nr == daten.MandantNr);
+    var l = db.WP_Konfiguration.AsNoTracking().Where(a => a.Mandant_Nr == daten.MandantNr);
     if (CsbpBase.IsLike(state))
       l = l.Where(a => EF.Functions.Like(a.Status, state));
     if (rm != null && !string.IsNullOrEmpty(rm.SortColumn))
