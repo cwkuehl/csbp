@@ -384,7 +384,7 @@ public partial class ClientService : ServiceBase, IClientService
       cs.AddCsvLine(["Nr", "Beschreibung", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Nr), o.Beschreibung, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Nr), o.Beschreibung ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "AG200")
@@ -393,7 +393,7 @@ public partial class ClientService : ServiceBase, IClientService
       cs.AddCsvLine(["Benutzer_ID", "Passwort", "Berechtigung", "Akt_Periode", "Person_Nr", "Geburt", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([o.Benutzer_ID, "xxx", Funktionen.ToString(o.Berechtigung), Funktionen.ToString(o.Akt_Periode), Funktionen.ToString(o.Person_Nr), Funktionen.ToString(o.Geburt), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([o.Benutzer_ID, "xxx", Funktionen.ToString(o.Berechtigung), Funktionen.ToString(o.Akt_Periode), Funktionen.ToString(o.Person_Nr), Funktionen.ToString(o.Geburt), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "AM500")
@@ -402,7 +402,7 @@ public partial class ClientService : ServiceBase, IClientService
       cs.AddCsvLine(["Schluessel", "Wert", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([o.Schluessel, o.Wert, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([o.Schluessel ?? "", o.Wert ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     return new ServiceErgebnis<string>(cs.GetContent());

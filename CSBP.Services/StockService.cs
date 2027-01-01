@@ -47,7 +47,7 @@ public class StockService : ServiceBase, IStockService
   public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
   {
     var r = new ServiceErgebnis<string>();
-    if (!(page == "WP200" || page == "WP300") || rm == null)
+    if (!(page == "WP200" || page == "WP300" || page == "WP400" || page == "WP500") || rm == null)
       return r;
     rm.NoPaging = true;
     var cs = new CsvWriter();
@@ -61,10 +61,7 @@ public class StockService : ServiceBase, IStockService
           "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
         foreach (var o in l)
         {
-          cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Sorting, o.Bezeichnung,
-            CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle, o.Kuerzel, o.Type,
-            Funktionen.ToString(o.CurrentPrice), o.Pattern, o.Currency,
-            Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+          cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Sorting ?? "", o.Bezeichnung ?? "", CsbpBase.GetStockState(o.Status, o.Kuerzel), o.Datenquelle ?? "", o.Kuerzel ?? "", o.Type ?? "", Funktionen.ToString(o.CurrentPrice), o.Pattern ?? "", o.Currency ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
         }
       }
       else
@@ -95,10 +92,10 @@ public class StockService : ServiceBase, IStockService
         "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Bezeichnung, CsbpBase.GetStockState(o.Status, "1"),
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Bezeichnung ?? "", CsbpBase.GetStockState(o.Status, "1"),
           Funktionen.ToString(o.Box), CsbpBase.GetScale(o.Scale), Funktionen.ToString(o.Reversal), CsbpBase.GetMethod(o.Method),
-          Funktionen.ToString(o.Duration), Funktionen.ToString(o.Relative), o.Notiz, Funktionen.ToString(o.Angelegt_Am, true),
-          o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+          Funktionen.ToString(o.Duration), Funktionen.ToString(o.Relative), o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true),
+          o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "WP400")

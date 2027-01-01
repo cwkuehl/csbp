@@ -49,7 +49,7 @@ public class DiaryService : ServiceBase, IDiaryService
       cs.AddCsvLine(["Uid", "Bezeichnung", "Breite", "Laenge", "Hoehe", "Zeitzone", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([o.Uid, o.Bezeichnung, Funktionen.ToString(o.Breite, 5), Funktionen.ToString(o.Laenge, 5), Funktionen.ToString(o.Hoehe, 2), o.Zeitzone, o.Notiz, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([o.Uid ?? "", o.Bezeichnung ?? "", Funktionen.ToString(o.Breite, 5), Funktionen.ToString(o.Laenge, 5), Funktionen.ToString(o.Hoehe, 2), o.Zeitzone ?? "", o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     return new ServiceErgebnis<string>(cs.GetContent());

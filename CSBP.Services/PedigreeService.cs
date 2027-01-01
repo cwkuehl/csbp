@@ -130,7 +130,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
       cs.AddCsvLine(["Mandant_Nr", "Nr", "Geburtsname", "Vorname", "Name", "Geschlecht", "Titel", "Konfession", "Bemerkung", "Geburt_Datum", "Geburt_Ort", "Geburt_Bemerkung", "Taufe_Datum", "Taufe_Ort", "Taufe_Bemerkung", "Tod_Datum", "Tod_Ort", "Tod_Bemerkung", "Begraebnis_Datum", "Begraebnis_Ort", "Begraebnis_Bemerkung", "Quelle_Nr", "Status1", "Status2", "Status3", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Geburtsname ?? "", o.Vorname ?? "", o.Name ?? "", o.Geschlecht ?? "", o.Titel ?? "", o.Konfession ?? "", o.Bemerkung ?? "", o.Birthdate ?? "", o.Birthplace ?? "", o.Birthmemo ?? "", o.Christdate ?? "", o.Christplace ?? "", o.Christmemo ?? "", o.Deathdate ?? "", o.Deathplace ?? "", o.Deathmemo ?? "", o.Burialdate ?? "", o.Burialplace ?? "", o.Burialmemo ?? "", o.Quelle_Uid ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Geburtsname ?? "", o.Vorname ?? "", o.Name ?? "", o.Geschlecht ?? "", o.Titel ?? "", o.Konfession ?? "", o.Bemerkung ?? "", o.Birthdate ?? "", o.Birthplace ?? "", o.Birthmemo ?? "", o.Christdate ?? "", o.Christplace ?? "", o.Christmemo ?? "", o.Deathdate ?? "", o.Deathplace ?? "", o.Deathmemo ?? "", o.Burialdate ?? "", o.Burialplace ?? "", o.Burialmemo ?? "", o.Quelle_Uid ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "SB300")
@@ -139,7 +139,7 @@ public class PedigreeService : ServiceBase, IPedigreeService
       cs.AddCsvLine(["Mandant_Nr", "Nr", "Mann_Nr", "Mann_Geburtsname", "Mann_Vorname", "Mann_Name", "Frau_Nr", "Frau_Geburtsname", "Frau_Vorname", "Frau_Name", "Heirat_Datum", "Heirat_Ort", "Heirat_Bemerkung", "Status1", "Status2", "Status3", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Mann_Uid ?? "", o.Father?.Geburtsname ?? "", o.Father?.Vorname ?? "", o.Father?.Name ?? "", o.Frau_Uid ?? "", o.Mother?.Geburtsname ?? "", o.Mother?.Vorname ?? "", o.Mother?.Name ?? "", o.Marriagedate ?? "", o.Marriageplace ?? "", o.Marriagememo ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Mann_Uid ?? "", o.Father?.Geburtsname ?? "", o.Father?.Vorname ?? "", o.Father?.Name ?? "", o.Frau_Uid ?? "", o.Mother?.Geburtsname ?? "", o.Mother?.Vorname ?? "", o.Mother?.Name ?? "", o.Marriagedate ?? "", o.Marriageplace ?? "", o.Marriagememo ?? "", Funktionen.ToString(o.Status1), Funktionen.ToString(o.Status2), Funktionen.ToString(o.Status3), Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "SB400")
@@ -149,8 +149,8 @@ public class PedigreeService : ServiceBase, IPedigreeService
         "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid, o.Autor, o.Beschreibung, o.Zitat, o.Bemerkung,
-          Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(daten.MandantNr), o.Uid ?? "", o.Autor ?? "", o.Beschreibung ?? "", o.Zitat ?? "", o.Bemerkung ?? "",
+          Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     r.Ergebnis = cs.GetContent();

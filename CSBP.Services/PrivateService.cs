@@ -40,11 +40,13 @@ public class PrivateService : ServiceBase, IPrivateService
   /// <param name="daten">Service data for database access.</param>
   /// <param name="page">Affected page, e.g. "AG100".</param>
   /// <param name="rm">Affected read model for filtering and sorting.</param>
+  /// <param name="string1">Affected first string.</param>
+  /// <param name="string2">Affected second string.</param>
   /// <returns>CSV file as string.</returns>
-  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm)
+  public ServiceErgebnis<string> GetCsvString(ServiceDaten daten, string page, TableReadModel rm, string string1 = null, string string2 = null)
   {
     var r = new ServiceErgebnis<string>();
-    if (!(page == "FZ200" || page == "FZ250" || page == "FZ700") || rm == null)
+    if (!(page == "FZ200" || page == "FZ250" || page == "FZ300" || page == "FZ320" || page == "FZ340" || page == "FZ700") || rm == null)
     {
       return r;
     }
@@ -56,7 +58,7 @@ public class PrivateService : ServiceBase, IPrivateService
       cs.AddCsvLine(["Mandant_Nr", "Bezeichnung", "Typ", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Bezeichnung, o.TypBezeichnung, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Bezeichnung ?? "", o.TypBezeichnung ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "FZ250")
@@ -65,7 +67,7 @@ public class PrivateService : ServiceBase, IPrivateService
       cs.AddCsvLine(["Mandant_Nr", "Fahrrad", "Datum", "Nr", "Zähler", "Km", "Schnitt", "Beschreibung", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Bezeichnung, Funktionen.ToString(o.Datum), Funktionen.ToString(o.Nr), Funktionen.ToString(o.Zaehler_km, 0), Funktionen.ToString(o.Periode_km, 0), Funktionen.ToString(o.Periode_Schnitt, 2), o.Beschreibung, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Bezeichnung ?? "", Funktionen.ToString(o.Datum), Funktionen.ToString(o.Nr), Funktionen.ToString(o.Zaehler_km, 0), Funktionen.ToString(o.Periode_km, 0), Funktionen.ToString(o.Periode_Schnitt, 2), o.Beschreibung ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     else if (page == "FZ300")
@@ -78,7 +80,12 @@ public class PrivateService : ServiceBase, IPrivateService
     }
     else if (page == "FZ340")
     {
-      // TODO FZ340
+      var l = FzBuchRep.GetList(daten, rm, string1, string2);
+      cs.AddCsvLine(["Mandant_Nr", "Nr", "Autor_Nr", "Autor_Vorname", "Autor_Name", "Serie_Nr", "Serie_Name", "Seriennummer", "Titel", "Untertitel", "Seiten", "Sprache_Nr", "Sprache_Name", "Besitz", "Lesedatum", "Hoerdatum", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
+      foreach (var o in l)
+      {
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Uid ?? "", o.Autor_Uid ?? "", o.AuthorFirstName ?? "", o.AuthorName ?? "", o.Serie_Uid ?? "", o.SeriesName ?? "", o.Seriennummer == 0 ? "" : Funktionen.ToString(o.Seriennummer), o.Titel ?? "", o.Untertitel ?? "", o.Seiten == 0 ? "" : Funktionen.ToString(o.Seiten), Funktionen.ToString(o.Sprache_Nr), o.Language ?? "", Funktionen.ToString(o.StatePossession), Funktionen.ToString(o.StateRead), Funktionen.ToString(o.StateHeard), o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
+      }
     }
     else if (page == "FZ700")
     {
@@ -86,7 +93,7 @@ public class PrivateService : ServiceBase, IPrivateService
       cs.AddCsvLine(["Mandant_Nr", "Thema", "Notiz", "Angelegt_Am", "Angelegt_Von", "Geaendert_Am", "Geaendert_Von"]);
       foreach (var o in l)
       {
-        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Thema, o.Notiz, Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von, Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von]);
+        cs.AddCsvLine([Funktionen.ToString(o.Mandant_Nr), o.Thema ?? "", o.Notiz ?? "", Funktionen.ToString(o.Angelegt_Am, true), o.Angelegt_Von ?? "", Funktionen.ToString(o.Geaendert_Am, true), o.Geaendert_Von ?? ""]);
       }
     }
     r.Ergebnis = cs.GetContent();
